@@ -8,7 +8,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.main import app
-from app.store import DATA
+from app.store import DATA, anchor_id
 
 EXAMPLE = {"task": "QA2", "model": "3-hop", "training": "standard", "seed": 42}
 
@@ -102,9 +102,18 @@ def test_unknown_question(client):
     assert client.get("/api/questions/QA3/-1").status_code == 404
 
 
+def test_every_question_has_one_anchor(client):
+    store = app.state.store
+    for task, questions in store.questions.items():
+        for question in questions:
+            assert anchor_id(question) in question["supporting_ids"]
+    story = client.get("/api/questions/QA2/3").json()["stories"]["clean"]
+    assert [x["text"] for x in story if x["anchor"]] == ["John put down the football."]
+
+
 def test_question_filters(client):
     everything = client.get("/api/questions", params={**EXAMPLE, "level": 20, "limit": 5}).json()
-    assert everything["total"] == sum(everything["counts"].values()) == 1000 and len(everything["items"]) == 5
+    assert everything["total"] == sum(everything["counts"].values()) == len(everything["indices"]) == 1000 and len(everything["items"]) == 5
     lost = client.get("/api/questions", params={**EXAMPLE, "level": 20, "outcome": "lost_with_ages", "limit": 100}).json()
     assert lost["total"] == everything["counts"]["lost_with_ages"] and {i["outcome"] for i in lost["items"]} == {"lost_with_ages"}
     assert 3 in [i["index"] for i in lost["items"]]

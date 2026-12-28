@@ -1,5 +1,6 @@
 """Neural Memory Research Explorer: API. Start it from backend/: uvicorn app.main:app"""
 from contextlib import asynccontextmanager
+from pathlib import Path
 from typing import Annotated
 
 import torch
@@ -7,7 +8,7 @@ from fastapi import FastAPI, HTTPException, Query
 from fastapi.staticfiles import StaticFiles
 
 from . import schemas as s
-from .store import CONDITIONS, DATA, LEVELS, Store, control_ages, run_name, saved_key, story
+from .store import CONDITIONS, DATA, LEVELS, Store, anchor_id, control_ages, run_name, saved_key, story
 
 TOLERANCE = 1e-4
 LABELS = {
@@ -48,9 +49,9 @@ def find_question(task, index):
 def sentences(question, condition, level):
     """Sentences in story order, with the ages that the model receives."""
     shown = story(question, level if condition == "distractors" else 0)
-    count = len(shown["context"])
+    count, anchor = len(shown["context"]), anchor_id(question)
     ages = control_ages(question, level).tolist() if condition == "age_shift" else range(count - 1, -1, -1)
-    return [s.Sentence(id=i, text=text, age=age, supporting=i in question["supporting_ids"], distractor=i.startswith("d"))
+    return [s.Sentence(id=i, text=text, age=age, supporting=i in question["supporting_ids"], anchor=i == anchor, distractor=i.startswith("d"))
             for i, text, age in zip(shown["context_ids"], shown["context"], ages)]
 
 
@@ -92,7 +93,7 @@ def questions(task: s.Task, model: s.Model, training: s.Training, seed: int, lev
         clean = sum(not k.startswith("d") for k in question["context_ids"])
         items.append(s.QuestionItem(index=i, question=question["question"], answer=question["answer"], sentences=clean, outcome=results[i]))
     names = [o for o in ("correct", "lost_with_ages", "lost_with_content", "wrong_on_clean") if model != "BoW" or o != "lost_with_ages"]
-    return s.Questions(total=len(chosen), counts={o: results.count(o) for o in names}, items=items)
+    return s.Questions(total=len(chosen), counts={o: results.count(o) for o in names}, indices=chosen, items=items)
 
 
 @app.get("/api/questions/{task}/{index}")
@@ -137,3 +138,8 @@ def trace(request: s.TraceRequest) -> s.Trace:
 
 # Published tables, made by data/build_data.py: /data/results/index.json, /data/results/<name>.json
 app.mount("/data/results", StaticFiles(directory=DATA / "results", check_dir=False), name="results")
+
+# The interface, when it is built (npm run build in frontend/)
+PAGES = Path(__file__).resolve().parents[2] / "frontend/dist"
+if PAGES.exists():
+    app.mount("/", StaticFiles(directory=PAGES, html=True), name="pages")

@@ -74,6 +74,7 @@ class QuestionItem(BaseModel):
 class Questions(BaseModel):
     total: int = Field(description="Questions with the chosen outcome")
     counts: dict[Outcome, int] = Field(description="Questions with each outcome, for this model and number of distractors")
+    indices: list[int] = Field(description="Numbers of all these questions")
     items: list[QuestionItem]
 
 
@@ -82,6 +83,7 @@ class Sentence(BaseModel):
     text: str
     age: int
     supporting: bool
+    anchor: bool = Field(description="The supporting fact about the object. In QA1, the only supporting fact")
     distractor: bool
 
 

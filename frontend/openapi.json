@@ -1,0 +1,955 @@
+{
+ "openapi": "3.1.0",
+ "info": {
+  "title": "Neural Memory Research Explorer",
+  "version": "0.1.0"
+ },
+ "paths": {
+  "/api/health": {
+   "get": {
+    "summary": "Health",
+    "operationId": "health_api_health_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Health"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/models": {
+   "get": {
+    "summary": "Models",
+    "description": "The experiments that exist. The interface must offer only these.",
+    "operationId": "models_api_models_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Models"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/questions": {
+   "get": {
+    "summary": "Questions",
+    "description": "Test questions with the saved result of one model: right, or lost in which condition.",
+    "operationId": "questions_api_questions_get",
+    "parameters": [
+     {
+      "name": "task",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "enum": [
+        "QA1",
+        "QA2",
+        "QA3"
+       ],
+       "type": "string",
+       "title": "Task"
+      }
+     },
+     {
+      "name": "model",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "enum": [
+        "BoW",
+        "1-hop",
+        "2-hop",
+        "3-hop"
+       ],
+       "type": "string",
+       "title": "Model"
+      }
+     },
+     {
+      "name": "training",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "enum": [
+        "standard",
+        "original_rn",
+        "random_age"
+       ],
+       "type": "string",
+       "title": "Training"
+      }
+     },
+     {
+      "name": "seed",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Seed"
+      }
+     },
+     {
+      "name": "level",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "$ref": "#/components/schemas/AddedLevel",
+       "default": 20
+      }
+     },
+     {
+      "name": "outcome",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "enum": [
+          "correct",
+          "lost_with_ages",
+          "lost_with_content",
+          "wrong_on_clean"
+         ],
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Outcome"
+      }
+     },
+     {
+      "name": "offset",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 0,
+       "default": 0,
+       "title": "Offset"
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 100,
+       "minimum": 1,
+       "default": 20,
+       "title": "Limit"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Questions"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/questions/{task}/{index}": {
+   "get": {
+    "summary": "Question Detail",
+    "description": "One test question, with its story and ages in the three conditions.",
+    "operationId": "question_detail_api_questions__task___index__get",
+    "parameters": [
+     {
+      "name": "task",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "enum": [
+        "QA1",
+        "QA2",
+        "QA3"
+       ],
+       "type": "string",
+       "title": "Task"
+      }
+     },
+     {
+      "name": "index",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Index"
+      }
+     },
+     {
+      "name": "level",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "$ref": "#/components/schemas/AddedLevel",
+       "default": 20
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/QuestionDetail"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/trace": {
+   "post": {
+    "summary": "Trace",
+    "description": "Run one model on one question now, and compare with its saved answer.",
+    "operationId": "trace_api_trace_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/TraceRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Trace"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "components": {
+  "schemas": {
+   "AddedLevel": {
+    "type": "integer",
+    "enum": [
+     5,
+     10,
+     20
+    ],
+    "title": "AddedLevel",
+    "description": "Number of distractors, at least one."
+   },
+   "Configuration": {
+    "properties": {
+     "task": {
+      "type": "string",
+      "enum": [
+       "QA1",
+       "QA2",
+       "QA3"
+      ],
+      "title": "Task"
+     },
+     "model": {
+      "type": "string",
+      "enum": [
+       "BoW",
+       "1-hop",
+       "2-hop",
+       "3-hop"
+      ],
+      "title": "Model"
+     },
+     "training": {
+      "type": "string",
+      "enum": [
+       "standard",
+       "original_rn",
+       "random_age"
+      ],
+      "title": "Training"
+     },
+     "seeds": {
+      "items": {
+       "type": "integer"
+      },
+      "type": "array",
+      "title": "Seeds"
+     },
+     "conditions": {
+      "items": {
+       "type": "string",
+       "enum": [
+        "clean",
+        "age_shift",
+        "distractors"
+       ]
+      },
+      "type": "array",
+      "title": "Conditions"
+     },
+     "attention": {
+      "type": "boolean",
+      "title": "Attention"
+     },
+     "learned": {
+      "additionalProperties": {
+       "type": "boolean"
+      },
+      "type": "object",
+      "title": "Learned",
+      "description": "For each seed: at least 60% correct on the clean training questions (rule of the protocol)"
+     }
+    },
+    "type": "object",
+    "required": [
+     "task",
+     "model",
+     "training",
+     "seeds",
+     "conditions",
+     "attention",
+     "learned"
+    ],
+    "title": "Configuration",
+    "description": "One experiment that exists, with its five seeds."
+   },
+   "Example": {
+    "properties": {
+     "task": {
+      "type": "string",
+      "enum": [
+       "QA1",
+       "QA2",
+       "QA3"
+      ],
+      "title": "Task"
+     },
+     "model": {
+      "type": "string",
+      "enum": [
+       "BoW",
+       "1-hop",
+       "2-hop",
+       "3-hop"
+      ],
+      "title": "Model"
+     },
+     "training": {
+      "type": "string",
+      "enum": [
+       "standard",
+       "original_rn",
+       "random_age"
+      ],
+      "title": "Training"
+     },
+     "seed": {
+      "type": "integer",
+      "title": "Seed"
+     },
+     "level": {
+      "$ref": "#/components/schemas/Level"
+     },
+     "index": {
+      "type": "integer",
+      "title": "Index"
+     },
+     "rule": {
+      "type": "string",
+      "title": "Rule"
+     }
+    },
+    "type": "object",
+    "required": [
+     "task",
+     "model",
+     "training",
+     "seed",
+     "level",
+     "index",
+     "rule"
+    ],
+    "title": "Example"
+   },
+   "HTTPValidationError": {
+    "properties": {
+     "detail": {
+      "items": {
+       "$ref": "#/components/schemas/ValidationError"
+      },
+      "type": "array",
+      "title": "Detail"
+     }
+    },
+    "type": "object",
+    "title": "HTTPValidationError"
+   },
+   "Health": {
+    "properties": {
+     "status": {
+      "type": "string",
+      "const": "ok",
+      "title": "Status"
+     },
+     "models": {
+      "type": "integer",
+      "title": "Models"
+     },
+     "questions": {
+      "additionalProperties": {
+       "type": "integer"
+      },
+      "propertyNames": {
+       "enum": [
+        "QA1",
+        "QA2",
+        "QA3"
+       ]
+      },
+      "type": "object",
+      "title": "Questions"
+     },
+     "package_doi": {
+      "type": "string",
+      "title": "Package Doi"
+     },
+     "article_doi": {
+      "type": "string",
+      "title": "Article Doi"
+     },
+     "commit": {
+      "type": "string",
+      "title": "Commit"
+     }
+    },
+    "type": "object",
+    "required": [
+     "status",
+     "models",
+     "questions",
+     "package_doi",
+     "article_doi",
+     "commit"
+    ],
+    "title": "Health"
+   },
+   "Level": {
+    "type": "integer",
+    "enum": [
+     0,
+     5,
+     10,
+     20
+    ],
+    "title": "Level",
+    "description": "Number of distractors."
+   },
+   "Models": {
+    "properties": {
+     "configurations": {
+      "items": {
+       "$ref": "#/components/schemas/Configuration"
+      },
+      "type": "array",
+      "title": "Configurations"
+     },
+     "levels": {
+      "items": {
+       "type": "integer"
+      },
+      "type": "array",
+      "title": "Levels"
+     },
+     "labels": {
+      "additionalProperties": {
+       "type": "string"
+      },
+      "type": "object",
+      "title": "Labels"
+     },
+     "example": {
+      "$ref": "#/components/schemas/Example"
+     }
+    },
+    "type": "object",
+    "required": [
+     "configurations",
+     "levels",
+     "labels",
+     "example"
+    ],
+    "title": "Models"
+   },
+   "QuestionDetail": {
+    "properties": {
+     "task": {
+      "type": "string",
+      "enum": [
+       "QA1",
+       "QA2",
+       "QA3"
+      ],
+      "title": "Task"
+     },
+     "index": {
+      "type": "integer",
+      "title": "Index"
+     },
+     "level": {
+      "$ref": "#/components/schemas/Level"
+     },
+     "source_story": {
+      "type": "string",
+      "title": "Source Story"
+     },
+     "question_id": {
+      "type": "string",
+      "title": "Question Id"
+     },
+     "question": {
+      "type": "string",
+      "title": "Question"
+     },
+     "answer": {
+      "type": "string",
+      "title": "Answer"
+     },
+     "sentences_removed": {
+      "type": "integer",
+      "title": "Sentences Removed",
+      "description": "Older sentences of the story that no model sees (memory limit)"
+     },
+     "stories": {
+      "additionalProperties": {
+       "items": {
+        "$ref": "#/components/schemas/Sentence"
+       },
+       "type": "array"
+      },
+      "propertyNames": {
+       "enum": [
+        "clean",
+        "age_shift",
+        "distractors"
+       ]
+      },
+      "type": "object",
+      "title": "Stories"
+     }
+    },
+    "type": "object",
+    "required": [
+     "task",
+     "index",
+     "level",
+     "source_story",
+     "question_id",
+     "question",
+     "answer",
+     "sentences_removed",
+     "stories"
+    ],
+    "title": "QuestionDetail"
+   },
+   "QuestionItem": {
+    "properties": {
+     "index": {
+      "type": "integer",
+      "title": "Index"
+     },
+     "question": {
+      "type": "string",
+      "title": "Question"
+     },
+     "answer": {
+      "type": "string",
+      "title": "Answer"
+     },
+     "sentences": {
+      "type": "integer",
+      "title": "Sentences",
+      "description": "Sentences of the clean story that the models see"
+     },
+     "outcome": {
+      "type": "string",
+      "enum": [
+       "correct",
+       "lost_with_ages",
+       "lost_with_content",
+       "wrong_on_clean"
+      ],
+      "title": "Outcome"
+     }
+    },
+    "type": "object",
+    "required": [
+     "index",
+     "question",
+     "answer",
+     "sentences",
+     "outcome"
+    ],
+    "title": "QuestionItem"
+   },
+   "Questions": {
+    "properties": {
+     "total": {
+      "type": "integer",
+      "title": "Total",
+      "description": "Questions with the chosen outcome"
+     },
+     "counts": {
+      "additionalProperties": {
+       "type": "integer"
+      },
+      "propertyNames": {
+       "enum": [
+        "correct",
+        "lost_with_ages",
+        "lost_with_content",
+        "wrong_on_clean"
+       ]
+      },
+      "type": "object",
+      "title": "Counts",
+      "description": "Questions with each outcome, for this model and number of distractors"
+     },
+     "indices": {
+      "items": {
+       "type": "integer"
+      },
+      "type": "array",
+      "title": "Indices",
+      "description": "Numbers of all these questions"
+     },
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/QuestionItem"
+      },
+      "type": "array",
+      "title": "Items"
+     }
+    },
+    "type": "object",
+    "required": [
+     "total",
+     "counts",
+     "indices",
+     "items"
+    ],
+    "title": "Questions"
+   },
+   "SavedAnswer": {
+    "properties": {
+     "prediction": {
+      "type": "string",
+      "title": "Prediction"
+     },
+     "probability_of_correct": {
+      "type": "number",
+      "title": "Probability Of Correct"
+     }
+    },
+    "type": "object",
+    "required": [
+     "prediction",
+     "probability_of_correct"
+    ],
+    "title": "SavedAnswer"
+   },
+   "Sentence": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id",
+      "description": "Line number in bAbI, or d1, d2, ... for a distractor"
+     },
+     "text": {
+      "type": "string",
+      "title": "Text"
+     },
+     "age": {
+      "type": "integer",
+      "title": "Age"
+     },
+     "supporting": {
+      "type": "boolean",
+      "title": "Supporting"
+     },
+     "anchor": {
+      "type": "boolean",
+      "title": "Anchor",
+      "description": "The supporting fact about the object. In QA1, the only supporting fact"
+     },
+     "distractor": {
+      "type": "boolean",
+      "title": "Distractor"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "text",
+     "age",
+     "supporting",
+     "anchor",
+     "distractor"
+    ],
+    "title": "Sentence"
+   },
+   "Trace": {
+    "properties": {
+     "prediction": {
+      "type": "string",
+      "title": "Prediction"
+     },
+     "correct": {
+      "type": "boolean",
+      "title": "Correct"
+     },
+     "answer": {
+      "type": "string",
+      "title": "Answer"
+     },
+     "probability_of_correct": {
+      "type": "number",
+      "title": "Probability Of Correct"
+     },
+     "top_words": {
+      "items": {
+       "$ref": "#/components/schemas/Word"
+      },
+      "type": "array",
+      "title": "Top Words"
+     },
+     "sentences": {
+      "items": {
+       "$ref": "#/components/schemas/Sentence"
+      },
+      "type": "array",
+      "title": "Sentences"
+     },
+     "attention": {
+      "anyOf": [
+       {
+        "items": {
+         "items": {
+          "type": "number"
+         },
+         "type": "array"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Attention",
+      "description": "One list for each hop, one weight for each sentence. None for bag of words"
+     },
+     "published": {
+      "$ref": "#/components/schemas/SavedAnswer"
+     },
+     "matches_published": {
+      "type": "boolean",
+      "title": "Matches Published",
+      "description": "Same prediction, and probability within 0.0001"
+     }
+    },
+    "type": "object",
+    "required": [
+     "prediction",
+     "correct",
+     "answer",
+     "probability_of_correct",
+     "top_words",
+     "sentences",
+     "attention",
+     "published",
+     "matches_published"
+    ],
+    "title": "Trace"
+   },
+   "TraceRequest": {
+    "properties": {
+     "task": {
+      "type": "string",
+      "enum": [
+       "QA1",
+       "QA2",
+       "QA3"
+      ],
+      "title": "Task"
+     },
+     "model": {
+      "type": "string",
+      "enum": [
+       "BoW",
+       "1-hop",
+       "2-hop",
+       "3-hop"
+      ],
+      "title": "Model"
+     },
+     "training": {
+      "type": "string",
+      "enum": [
+       "standard",
+       "original_rn",
+       "random_age"
+      ],
+      "title": "Training"
+     },
+     "seed": {
+      "type": "integer",
+      "title": "Seed"
+     },
+     "index": {
+      "type": "integer",
+      "minimum": 0.0,
+      "title": "Index"
+     },
+     "condition": {
+      "type": "string",
+      "enum": [
+       "clean",
+       "age_shift",
+       "distractors"
+      ],
+      "title": "Condition"
+     },
+     "level": {
+      "$ref": "#/components/schemas/Level",
+      "description": "0 for the clean story; 5, 10 or 20 for the two other conditions"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "task",
+     "model",
+     "training",
+     "seed",
+     "index",
+     "condition",
+     "level"
+    ],
+    "title": "TraceRequest"
+   },
+   "ValidationError": {
+    "properties": {
+     "loc": {
+      "items": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "integer"
+        }
+       ]
+      },
+      "type": "array",
+      "title": "Location"
+     },
+     "msg": {
+      "type": "string",
+      "title": "Message"
+     },
+     "type": {
+      "type": "string",
+      "title": "Error Type"
+     },
+     "input": {
+      "title": "Input"
+     },
+     "ctx": {
+      "type": "object",
+      "title": "Context"
+     }
+    },
+    "type": "object",
+    "required": [
+     "loc",
+     "msg",
+     "type"
+    ],
+    "title": "ValidationError"
+   },
+   "Word": {
+    "properties": {
+     "word": {
+      "type": "string",
+      "title": "Word"
+     },
+     "probability": {
+      "type": "number",
+      "title": "Probability"
+     }
+    },
+    "type": "object",
+    "required": [
+     "word",
+     "probability"
+    ],
+    "title": "Word"
+   }
+  }
+ }
+}

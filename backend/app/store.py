@@ -12,6 +12,7 @@ import torch
 from memn2n.data import PAD_ID, encode_examples
 from memn2n.distractors import LEVELS, shifted_ages
 from memn2n.model import BagOfWords, MemN2N
+from memn2n.world import parse_sentence
 
 DATA = Path(os.environ.get("EXPLORER_DATA", Path(__file__).resolve().parents[2] / "data/built"))
 TASKS = ("QA1", "QA2", "QA3")
@@ -44,6 +45,15 @@ def story(question, level):
 def control_ages(question, level):
     """Age of each clean sentence in the story with distractors (published function of the age-only control)."""
     return shifted_ages({0: story(question, 0), level: story(question, level)}, level)
+
+
+def anchor_id(question):
+    """Supporting fact about the object (take or drop); in QA1, the only supporting fact. Same rule as the article."""
+    texts = dict(zip(question["context_ids"], question["context"]))
+    objects = [i for i in question["supporting_ids"] if parse_sentence(texts[i])["action"] != "move"]
+    if len(objects) > 1 or (not objects and len(question["supporting_ids"]) > 1):
+        raise ValueError(f"{question['source_story']}, question {question['question_id']}: no single anchor")
+    return objects[0] if objects else question["supporting_ids"][0]
 
 
 def saved_key(condition, level):
