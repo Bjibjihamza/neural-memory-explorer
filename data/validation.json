@@ -1,0 +1,19 @@
+{
+ "passed": true,
+ "package_doi": "10.5281/zenodo.25701730",
+ "commit": "4a7752e3241e80af4574bb4f9100ce17f4cb9346",
+ "torch": "2.14.1+cpu",
+ "system": "Windows",
+ "seconds": 413,
+ "models": 100,
+ "predictions": 647005,
+ "different_predictions": 0,
+ "largest_probability_difference": 4.9173831939697266e-06,
+ "models_with_attention": 85,
+ "attention_weights": 54956825,
+ "largest_attention_difference": 1.6391277313232422e-06,
+ "accuracies": 655,
+ "different_accuracies": 0,
+ "api_answers": 4669,
+ "api_answers_not_equal": 0
+}

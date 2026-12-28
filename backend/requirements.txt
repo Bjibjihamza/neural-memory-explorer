@@ -1,0 +1,8 @@
+# The model code is installed from the published commit, never copied or changed.
+--extra-index-url https://download.pytorch.org/whl/cpu
+neural-memory-research @ https://github.com/Bjibjihamza/neural-memory-reasoning/archive/4a7752e3241e80af4574bb4f9100ce17f4cb9346.zip
+torch==2.14.1
+numpy==2.5.4
+PyYAML==6.0.5
+fastapi==0.169.1
+uvicorn==0.58.0

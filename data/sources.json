@@ -1,0 +1,16 @@
+{
+  "title": "Reproducibility package of \"When Does Neural Memory Fail?\"",
+  "doi": "10.5281/zenodo.25701730",
+  "article_doi": "10.5281/zenodo.25701679",
+  "version": "1.0",
+  "commit": "4a7752e3241e80af4574bb4f9100ce17f4cb9346",
+  "download": "https://zenodo.org/records/25701730/files/{name}?download=1",
+  "files": {
+    "code.zip": "64f449fc7a1f394ef2f99e89d7521b51f811dc25cc4d148849b711e5eb11fbbe",
+    "stories.zip": "0d9b49e192836ad37ff9d0be07608d367c419b8325328c71e3e28cdcc5995692",
+    "checkpoints.zip": "ed63de938c86e9ad0aead6e6c9bf6ee159d712655ed9d7cdf7782a3c5c38aba1",
+    "predictions_core.zip": "1a80c0162c13f50f968399f1fdfa393bf5c69f80c2164cf697294a56bef957fd",
+    "predictions_attention.zip": "2e761cafad93a55b6e814d596fa3682f57dccbf3e28dc1201c6d5adb6c805659"
+  },
+  "only_for_check": ["predictions_attention.zip"]
+}

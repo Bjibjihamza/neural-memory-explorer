@@ -1,0 +1,8 @@
+# made by data/build_data.py from the published package
+data/package/
+data/built/
+__pycache__/
+.pytest_cache/
+.venv/
+node_modules/
+dist/
