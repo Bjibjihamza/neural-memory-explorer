@@ -110,6 +110,15 @@ class TraceRequest(BaseModel):
     level: Level = Field(description="0 for the clean story; 5, 10 or 20 for the two other conditions")
 
 
+class GapRequest(BaseModel):
+    """The 3-hop model: the only one with published results for gaps."""
+    model_config = ConfigDict(extra="forbid")
+    task: Task
+    training: Literal["standard", "random_age"]
+    seed: int
+    index: int = Field(ge=0)
+
+
 class Word(BaseModel):
     word: str
     probability: float
@@ -130,3 +139,23 @@ class Trace(BaseModel):
     attention: list[list[float]] | None = Field(description="One list for each hop, one weight for each sentence. None for bag of words")
     published: SavedAnswer
     matches_published: bool = Field(description="Same prediction, and probability within 0.0001")
+
+
+class GapAnswer(BaseModel):
+    where: Literal["none", "before", "after"] = Field(description="Place of the gap: just before or just after the anchor, in story order")
+    amount: int = Field(description="Empty ages in the gap")
+    prediction: str
+    correct: bool
+    probability_of_correct: float
+    top_words: list[Word]
+    sentences: list[Sentence]
+    attention: list[list[float]]
+
+
+class Gaps(BaseModel):
+    question: str
+    answer: str
+    sentences_removed: int
+    answers: list[GapAnswer] = Field(description="Normal ages, then every published gap size before and after the anchor")
+    matches_published: bool = Field(description="Normal ages: same prediction, and probability within 0.0001. "
+                                                "Single answers with a gap are not in the published package")

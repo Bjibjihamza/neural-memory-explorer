@@ -9,7 +9,7 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
 from . import schemas as s
-from .store import CONDITIONS, DATA, LEVELS, Store, anchor_id, control_ages, run_name, saved_key, story
+from .store import CONDITIONS, DATA, GAPS, LEVELS, Store, anchor_id, control_ages, gap_ages, run_name, saved_key, story
 
 TOLERANCE = 1e-4
 LABELS = {
@@ -137,12 +137,37 @@ def trace(request: s.TraceRequest) -> s.Trace:
     )
 
 
+@app.post("/api/gap")
+def gap(request: s.GapRequest) -> s.Gaps:
+    """Run the 3-hop model on one clean story, with normal ages and with every published gap before and after the anchor."""
+    task, index = request.task, request.index
+    name = find_model(task, "3-hop", request.training, request.seed)
+    question = find_question(task, index)
+    store, words, clean = app.state.store, app.state.store.words[task], sentences(question, "clean", 0)
+    cases = [("none", 0)] + [(where, amount) for where in ("before", "after") for amount in GAPS]
+    all_ages = [gap_ages(question, amount, where) for where, amount in cases]
+    tensors, _ = store.encode(task, [index] * len(cases), "clean", 0)
+    probabilities, attention = store.predict(name, tensors, torch.tensor(all_ages))
+    answer, answers = int(tensors[2][0]), []
+    for (where, amount), ages, p, weights in zip(cases, all_ages, probabilities, attention):
+        best, prediction = p.topk(5), int(p.argmax())
+        answers.append(s.GapAnswer(
+            where=where, amount=amount, prediction=words[prediction], correct=prediction == answer, probability_of_correct=float(p[answer]),
+            top_words=[s.Word(word=words[int(i)], probability=float(v)) for v, i in zip(best.values, best.indices)],
+            sentences=[sentence.model_copy(update={"age": age}) for sentence, age in zip(clean, ages)], attention=weights.tolist()))
+    saved = store.saved[name]
+    same = (words[int(saved["distractors_0_prediction"][index])] == answers[0].prediction
+            and abs(float(saved["distractors_0_probability"][index]) - answers[0].probability_of_correct) <= TOLERANCE)
+    return s.Gaps(question=question["question"], answer=question["answer"], sentences_removed=question["sentences_removed"],
+                  answers=answers, matches_published=same)
+
+
 # Published tables, made by data/build_data.py: /data/results/index.json, /data/results/<name>.json
 app.mount("/data/results", StaticFiles(directory=DATA / "results", check_dir=False), name="results")
 
 # The interface, when it is built (npm run build in frontend/)
 PAGES = Path(__file__).resolve().parents[2] / "frontend/dist"
 if PAGES.exists():
-    for name in ("results", "about"):  # the interface chooses the page from the address
+    for name in ("results", "ages", "about"):  # the interface chooses the page from the address
         app.get(f"/{name}", include_in_schema=False)(lambda: FileResponse(PAGES / "index.html"))
     app.mount("/", StaticFiles(directory=PAGES, html=True), name="pages")

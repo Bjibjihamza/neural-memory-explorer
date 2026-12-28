@@ -69,7 +69,7 @@ export function About({ data }: { data: ResultsData & { story: QuestionDetail } 
           </p>
           <dl className="facts">
             <div className="ages"><dt>lost when only the ages change</dt><dd>{points(clean - ages)}<span> points</span></dd></div>
-            <div><dt>lost further when 20 distractors are added, {interval(P.seed_low, P.seed_high)}</dt><dd>{points(P.mean)}<span> points</span></dd></div>
+            <div><dt>lost further when 20 distractors are added, 95% interval for the mean {interval(P.seed_low, P.seed_high)}</dt><dd>{points(P.mean)}<span> points</span></dd></div>
             <div><dt>lost from ages with the original noise in training</dt><dd>{points(original.mean)}<span> points</span></dd></div>
             <div><dt>lost from ages with extended noise in training</dt><dd>{points(left)}<span> points</span></dd></div>
           </dl>
@@ -110,7 +110,7 @@ export function About({ data }: { data: ResultsData & { story: QuestionDetail } 
               <tr><th scope="row">Follow-up</th><td>After the first results, with rules fixed before running</td><td>An answer to a new question under a fixed rule</td></tr>
             </tbody>
           </table>
-          <p>All of them use the same test questions, so no later result is an independent replication of an earlier one. “Supported” compares the mean with the predicted size and the intervals with zero. It does not establish an effect of at least that size for new training runs. <Link to="/results?view=certainty">See each rule applied</Link></p>
+          <p>All of them use the same test questions, so no later result is an independent replication of an earlier one. “Supported” compares the mean with the predicted size and the intervals with zero. It does not establish a mean effect of at least that size. The 95% intervals show the uncertainty about a mean effect, not the range in which a single new training run is expected to fall. <Link to="/results?view=certainty">See each rule applied</Link></p>
         </section>
 
         <section id="limits">
@@ -121,7 +121,7 @@ export function About({ data }: { data: ResultsData & { story: QuestionDetail } 
             <div><dt>Synthetic stories</dt><dd>In bAbI, the decisive fact stands in a narrow range of positions. This may itself create much of the effect. The results do not represent very long stories.</dd></div>
             <div><dt>One type of distractor</dt><dd>The small content contrasts hold for movements of unrelated people. Sentences about the same person or object may do much more harm.</dd></div>
             <div><dt>Contrasts, not causes</dt><dd>The two changes were measured in one order only, and they may interact.</dd></div>
-            <div><dt>An incomplete explanation</dt><dd>The analysis of which ages do harm was chosen after the results. It leaves several findings open, above all on QA3.</dd></div>
+            <div><dt>An incomplete explanation</dt><dd>The analysis of which ages do harm was chosen after the results. It leaves several findings open, above all on QA3. <Link to="/ages?view=meaning">What it explains</Link></dd></div>
             <div><dt>Attention is not reasoning</dt><dd>Neither high accuracy, nor a reaction to the question, nor attention weights show that a model follows the intended steps.</dd></div>
             <div><dt>No public registration</dt><dd>The hypotheses are recorded in the history of our own repository. No other person has repeated the work yet.</dd></div>
           </dl>
@@ -129,8 +129,8 @@ export function About({ data }: { data: ResultsData & { story: QuestionDetail } 
 
         <section id="explorer">
           <h2>This application</h2>
-          <p>The Explorer runs the published models live on the published test questions. The Results page shows the published tables and computes no new statistics, except means over five published seeds. Nothing is simulated or trained again.</p>
-          <p>Before release, all {validation.models} models answered every test question in every condition with the program of this application: {number(validation.predictions)} answers, {validation.different_predictions} different from the published ones. The largest difference in a probability was {validation.largest_probability_difference.toFixed(6)}. This check ran on the author’s computer. It is not an independent verification.</p>
+          <p>The Explorer and the gap experiment run the published models live on the published test questions. Such results are marked as computed now. All other values come from the published tables. The application computes no new statistics, except means over five published seeds. Nothing is simulated or trained again.</p>
+          <p>Before release, all {validation.models} models answered every test question in every condition with the program of this application: {number(validation.predictions)} answers, {validation.different_predictions} different from the published ones. The largest difference in a probability was {validation.largest_probability_difference.toFixed(6)}. The gap experiments were checked in the same way: {number(validation.gap_answers)} answers gave the {validation.gap_accuracies + validation.anchor_age_accuracies} published accuracies exactly. This check ran on the author’s computer. It is not an independent verification.</p>
         </section>
 
         <section id="resources">
@@ -143,7 +143,7 @@ export function About({ data }: { data: ResultsData & { story: QuestionDetail } 
           <h3>Cite the article</h3>
           <p className="citation">{CITATION}</p>
           <Copy text={CITATION} label="Copy citation" />
-          <details><summary>BibTeX</summary><pre>{BIBTEX}</pre><Copy text={BIBTEX} label="Copy BibTeX" /></details>
+          <details><summary>BibTeX</summary><pre tabIndex={0} role="region" aria-label="BibTeX entry">{BIBTEX}</pre><Copy text={BIBTEX} label="Copy BibTeX" /></details>
           <div className="columns">
             <div>
               <h3>Author</h3>

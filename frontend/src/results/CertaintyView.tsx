@@ -58,7 +58,7 @@ function Rule({ h }: { h: Hypothesis }) {
       </table>
       {h.verdict === "not supported" && <p className="small">The whole seed interval lies below the predicted {minimum} points, so the verdict is “not supported” and not “inconclusive”.</p>}
       {h.verdict === "supported" && h.seed_low < h.predicted_minimum && (
-        <p className="small"><b>Supported does not mean at least {minimum} points in general.</b> The seed interval starts at {points(h.seed_low)}, so new training runs could give a smaller effect.</p>
+        <p className="small"><b>Supported does not mean at least {minimum} points in general.</b> The seed interval starts at {points(h.seed_low)}, so a mean effect well below {minimum} points is also compatible with these results.</p>
       )}
     </>
   );
@@ -77,19 +77,19 @@ export function CertaintyView({ data, verdict, selected, onSelect }: { data: Res
           <div className="row-picker" role="group" aria-label="Hypothesis">
             {shown.map((r) => <button key={r.hypothesis} aria-pressed={r.hypothesis === h.hypothesis} onClick={() => onSelect(r.hypothesis)}>{r.hypothesis}</button>)}
           </div>
-          <p className="small">The seed interval says how much a result varies when the models are trained again. The story interval says how much it varies with other test stories. Neither includes the data split or the draw of distractors.</p>
+          <p className="small">Both intervals show the uncertainty about the mean effect: the seed interval because only five models were trained, the story interval because only some test stories were used. They are not the range in which a single new training run is expected to fall, which would be wider than the seed interval. Neither includes the data split or the draw of distractors.</p>
         </div>
         <aside className="detail" aria-live="polite">
-          <header><h3>{h.hypothesis === "P" ? "Primary hypothesis" : `Hypothesis ${h.hypothesis}`}</h3><Chip verdict={h.verdict} /></header>
+          <header><h2>{h.hypothesis === "P" ? "Primary hypothesis" : `Hypothesis ${h.hypothesis}`}</h2><Chip verdict={h.verdict} /></header>
           <p>{PREDICTIONS[h.hypothesis].long}</p>
           {PREDICTIONS[h.hypothesis].seen && <p className="small">This repeats an effect that was already seen on validation questions.</p>}
-          <h4>The rule, fixed before the test</h4>
+          <h3>The rule, fixed before the test</h3>
           <Rule h={h} />
-          <h4>With other distractors</h4>
+          <h3>With other distractors</h3>
           <Draws data={data} h={h} />
           {h.hypothesis === "P" && (
             <>
-              <h4>Without one of the seeds <small>post-hoc</small></h4>
+              <h3>Without one of the seeds <small>post-hoc</small></h3>
               <Forest label="Primary hypothesis without one seed" domain={[-3, 13]} rows={data.withoutSeed.map((r) => ({ id: String(r["without seed"]), label: String(r["without seed"]), mean: r.mean / 100, low: r.low / 100, high: r.high / 100, minimum: 0.05 }))} compact />
               <p className="small">From top to bottom: without seed 42, 43, 44, 45, 46. Without seed 44, 45 or 46, the interval includes zero.</p>
             </>

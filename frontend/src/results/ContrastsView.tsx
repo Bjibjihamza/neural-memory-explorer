@@ -18,7 +18,7 @@ function Bars({ age, content }: { age: number[]; content: number[] }) {
   return (
     <div ref={ref}>
       {width > 0 && (
-        <svg width={width} height="50" aria-hidden="true">
+        <svg width={width} height="50" role="img" aria-label={`Five seeds. Ages: ${age.map(points).join(", ")}. Content: ${content.map(points).join(", ")}.`}>
           <defs><pattern id="bar-hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" fill="#fff" /><rect width="1.6" height="5" fill="#4a4f5a" /></pattern></defs>
           {[0, 10, 20, 30, 40].map((t) => <line key={t} x1={x(t / 100)} x2={x(t / 100)} y1="0" y2="50" stroke={t ? "#e3e3e3" : "#1a1a1a"} />)}
           {lane(age, 7, "#00907f", "#00695c")}
@@ -32,7 +32,7 @@ function Bars({ age, content }: { age: number[]; content: number[] }) {
 function Axis() {
   const [ref, width] = useWidth();
   const x = (t: number) => 4 + ((t - FROM) / (TO - FROM)) * (width - 10);
-  return <div ref={ref}>{width > 0 && <svg width={width} height="20" aria-hidden="true">{[0, 10, 20, 30, 40].map((t) => <text key={t} x={x(t)} y="14" textAnchor={t === 40 ? "end" : "middle"}>{t}</text>)}</svg>}</div>;
+  return <div ref={ref}>{width > 0 && <svg width={width} height="20" aria-hidden="true">{(width < 130 ? [0, 20, 40] : [0, 10, 20, 30, 40]).map((t) => <text key={t} x={x(t)} y="14" textAnchor={t === 40 ? "end" : "middle"}>{t}</text>)}</svg>}</div>;
 }
 
 /** The loss in two steps: first only the ages change, then the distractors are added. */
@@ -59,7 +59,7 @@ export function ContrastsView({ data, level, training }: { data: ResultsData; le
       </ul>
       <table className="numbers-table contrast-table">
         <caption>Accuracy lost with {level} distractors, in percentage points. Only models that learned their task.</caption>
-        <thead><tr><th scope="col">Experiment</th><th scope="col"><Axis /></th><th scope="col">Ages</th><th scope="col">Content</th></tr></thead>
+        <thead><tr><th scope="col">Experiment</th><th scope="col"><span className="hidden">Each seed</span><Axis /></th><th scope="col">Ages</th><th scope="col">Content</th></tr></thead>
         <tbody>
           {rows.map((r) => (
             <tr key={r.task + kindId(r.k)}>

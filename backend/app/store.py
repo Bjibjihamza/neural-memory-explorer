@@ -18,6 +18,7 @@ DATA = Path(os.environ.get("EXPLORER_DATA", Path(__file__).resolve().parents[2] 
 TASKS = ("QA1", "QA2", "QA3")
 MAX_SLOTS = 70  # 50 clean sentences and 20 distractors
 CONDITIONS = ("clean", "age_shift", "distractors")
+GAPS = (1, 2, 3, 5, 10)  # empty ages, the published sizes
 
 
 def run_name(task, model, training, seed):
@@ -56,6 +57,16 @@ def anchor_id(question):
     return objects[0] if objects else question["supporting_ids"][0]
 
 
+def gap_ages(question, amount, where):
+    """Normal ages of the clean story, plus a gap of empty ages just after or just before the anchor (rule of experiments/lab10).
+
+    "after": the anchor and all older sentences move. "before": only the older sentences move, and the anchor keeps its age.
+    """
+    ids = story(question, 0)["context_ids"]
+    anchor = ids.index(anchor_id(question))
+    return [len(ids) - 1 - k + amount * (k <= anchor if where == "after" else k < anchor) for k in range(len(ids))]
+
+
 def saved_key(condition, level):
     """Name of a condition in the published prediction files."""
     return "distractors_0" if condition == "clean" else f"{condition}_{level}"
@@ -86,6 +97,15 @@ class Store:
         slots = max(len(e["context"]) for e in examples)
         ages = torch.stack([control_ages(q, level)[:slots] for q in questions]) if condition == "age_shift" else None
         return encode_examples(examples, self.word2id[task], slots).tensors, ages
+
+    def encode_gap(self, task, indices, amount, where):
+        """Tensors of the clean stories, with the ages of ``gap_ages``."""
+        tensors, _ = self.encode(task, indices, "clean", 0)
+        ages = torch.zeros(tensors[0].shape[:2], dtype=torch.long)
+        for row, i in enumerate(indices):
+            values = gap_ages(self.questions[task][i], amount, where)
+            ages[row, :len(values)] = torch.tensor(values)
+        return tensors, ages
 
     def predict(self, name, tensors, ages=None):
         """Probability of every word, and attention (questions, hops, sentences) or None."""

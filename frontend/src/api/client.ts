@@ -8,6 +8,9 @@ export type QuestionDetail = Schemas["QuestionDetail"];
 export type Sentence = Schemas["Sentence"];
 export type Trace = Schemas["Trace"];
 export type TraceRequest = Schemas["TraceRequest"];
+export type Gaps = Schemas["Gaps"];
+export type GapAnswer = Schemas["GapAnswer"];
+export type GapRequest = Schemas["GapRequest"];
 export type Task = Configuration["task"];
 export type Model = Configuration["model"];
 export type Training = Configuration["training"];
@@ -66,5 +69,10 @@ export function loadQuestions(s: Selection, outcome: Outcome | null, offset: num
 export const loadQuestion = (task: Task, index: number, level: number, signal?: AbortSignal) =>
   get<QuestionDetail>(`/api/questions/${task}/${index}?level=${level}`, signal);
 
-export const runTrace = (body: TraceRequest, signal?: AbortSignal) =>
-  request<Trace>("/api/trace", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal });
+const post = <T,>(url: string, body: unknown, signal?: AbortSignal) =>
+  request<T>(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal });
+
+export const runTrace = (body: TraceRequest, signal?: AbortSignal) => post<Trace>("/api/trace", body, signal);
+
+/** One question with normal ages and with every published gap. */
+export const runGaps = (body: GapRequest, signal?: AbortSignal) => post<Gaps>("/api/gap", body, signal);

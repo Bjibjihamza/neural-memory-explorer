@@ -5,19 +5,20 @@ export const ARTICLE = "https://doi.org/10.5281/zenodo.25701679";
 export const PACKAGE = "https://doi.org/10.5281/zenodo.25701730";
 export const CODE = "https://github.com/Bjibjihamza/neural-memory-reasoning";
 
-export type Page = "Explorer" | "Results" | "About";
+export type Page = "Explorer" | "Results" | "Which ages matter" | "About";
 
 /** Navigation bar, column of controls, and work area. */
 export function Shell({ page, sidebar, children }: { page: Page; sidebar: ReactNode; children: ReactNode }) {
   const link = (name: Page, to: string) => <Link to={to} aria-current={page === name ? "page" : undefined}>{name}</Link>;
   return (
     <>
+      <a className="skip" href="#content">Skip to the content</a>
       <header className="bar">
         <Link className="brand" to="/">Neural Memory <span>Research Explorer</span></Link>
         <nav className="pages" aria-label="Pages">
           {link("Explorer", "/")}
           {link("Results", "/results")}
-          <span aria-disabled="true" title="This page is not built yet">Which ages matter</span>
+          {link("Which ages matter", "/ages")}
           {link("About", "/about")}
         </nav>
         <nav className="links" aria-label="Publication">
@@ -27,8 +28,8 @@ export function Shell({ page, sidebar, children }: { page: Page; sidebar: ReactN
         </nav>
       </header>
       <div className="shell">
-        <aside className="sidebar">{sidebar}</aside>
-        <main>{children}</main>
+        <aside className="sidebar" aria-label="Choices">{sidebar}</aside>
+        <main id="content" tabIndex={-1}>{children}</main>
       </div>
     </>
   );

@@ -5,7 +5,7 @@ Interactive companion of the article *When Does Neural Memory Fail? Investigatin
 It shows published results, and runs the published models on published test questions. It trains nothing and changes nothing.
 The model code is installed from the [research repository](https://github.com/Bjibjihamza/neural-memory-reasoning) at commit `4a7752e`. The data come from the [published package](https://doi.org/10.5281/zenodo.25701730).
 
-State: data, API, and the pages Explorer, Results and About. Next: the page about sentence ages.
+State: complete on a local computer, with the pages Explorer, Results, Which ages matter and About. Not deployed.
 
 ## Start
 ```
@@ -29,7 +29,7 @@ From `backend/`:
 python -m pytest
 python check_models.py --attention FOLDER/predictions_attention.zip
 ```
-The second command runs the 100 models on all test questions and compares them with the published answers. Its last result is in `data/validation.json`. Without `--attention`, attention weights are not compared.
+The second command runs the 100 models on all test questions and compares them with the published answers. It also repeats the gap experiments and compares them with the published accuracies. Its last result is in `data/validation.json`. Without `--attention`, attention weights are not compared.
 
 ## API
 | Endpoint | Returns |
@@ -39,6 +39,7 @@ The second command runs the 100 models on all test questions and compares them w
 | `GET /api/questions` | test questions with the saved result of one model, with a filter |
 | `GET /api/questions/{task}/{index}` | one question, with its story and ages in the three conditions |
 | `POST /api/trace` | one live run, compared with the saved answer |
+| `POST /api/gap` | one question with normal ages and with every published gap before and after the anchor |
 | `GET /data/results/index.json`, `/data/results/{name}.json` | published tables, with their status and source |
 
 ## Interface
@@ -53,7 +54,7 @@ The types of the API come from `frontend/openapi.json` (`npm run types`). The ch
 | `models/` | the 100 published checkpoints, unchanged |
 | `predictions/` | their saved answers, unchanged |
 | `questions/` | 2,959 test questions with 20 distractors; stories with fewer distractors are parts of these |
-| `results/` | 13 published tables as JSON |
+| `results/` | 14 published tables as JSON |
 | `info.json` | DOIs, commit, default example and its rule |
 
 **Names:** `standard` is no noise, `original_rn` original noise, `random_age` extended noise. `age_shift` is the age-only control: the clean story with the ages of the story with distractors.

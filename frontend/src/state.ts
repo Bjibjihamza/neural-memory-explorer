@@ -69,3 +69,25 @@ export function useLoaded<T>(key: string, load: (signal: AbortSignal) => Promise
   }, [key, attempt]);
   return { data: state?.data ?? null, fresh: state?.key === key, error, retry: () => setAttempt((n) => n + 1) };
 }
+
+type Value = string | number;
+/** Choices of a page, kept in its address. A value that is not allowed becomes the start value. */
+export function useChoices<T extends { [K in keyof T]: Value } & { view: Value }>(path: string, start: T, allowed: { [K in keyof T]: readonly Value[] | ((value: Value) => boolean) }) {
+  const keys = Object.keys(start) as (keyof T & string)[];
+  const [choices, set] = useState<T>(() => {
+    const query = new URLSearchParams(window.location.search);
+    return Object.fromEntries(keys.map((key) => {
+      const text = query.get(key), value: Value | null = text && typeof start[key] === "number" ? Number(text) : text;
+      const rule = allowed[key];
+      const good = value !== null && (typeof rule === "function" ? rule(value) : rule.includes(value));
+      return [key, good ? value : start[key]];
+    })) as T;
+  });
+  useEffect(() => {
+    const shown = keys.filter((k) => k === "view" || choices[k] !== start[k]).map((k) => [k, String(choices[k])]);
+    if (window.location.pathname === path) window.history.replaceState(null, "", `?${new URLSearchParams(shown)}`);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [choices]);
+  const change = useCallback((part: Partial<T>) => set((old) => ({ ...old, ...part })), []);
+  return [choices, change] as const;
+}

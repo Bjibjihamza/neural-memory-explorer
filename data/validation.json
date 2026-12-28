@@ -4,7 +4,7 @@
  "commit": "4a7752e3241e80af4574bb4f9100ce17f4cb9346",
  "torch": "2.14.1+cpu",
  "system": "Windows",
- "seconds": 413,
+ "seconds": 122,
  "models": 100,
  "predictions": 647005,
  "different_predictions": 0,
@@ -14,6 +14,11 @@
  "largest_attention_difference": 1.6391277313232422e-06,
  "accuracies": 655,
  "different_accuracies": 0,
- "api_answers": 4669,
- "api_answers_not_equal": 0
+ "api_answers": 4899,
+ "api_answers_not_equal": 0,
+ "gap_answers": 325490,
+ "gap_accuracies": 330,
+ "different_gap_accuracies": 0,
+ "anchor_age_accuracies": 125,
+ "different_anchor_age_accuracies": 0
 }

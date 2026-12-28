@@ -7,8 +7,9 @@ import { Controls } from "../components/Controls";
 import { MemoryFigure, type Traces } from "../components/MemoryFigure";
 import { Outcomes } from "../components/Outcomes";
 import { Footer, Setup, Shell } from "../components/Shell";
+import { Ramp } from "../components/Ramp";
 import { StoryTable } from "../components/StoryTable";
-import { attentionColor, CONDITIONS, MODELS, TRAININGS, weight } from "../labels";
+import { conditionName, CONDITIONS, MODELS, TRAININGS, weight } from "../labels";
 import { closest, findConfiguration, useLoaded, useView, type View } from "../state";
 
 /** The question, and one live run in each condition that exists for this model. */
@@ -117,6 +118,7 @@ export function Explorer({ models }: { models: Models }) {
               </div>
               <div className="live">
                 <p role="status">
+                  <span className="hidden">{shown.detail.question} {CONDITIONS.flatMap((c) => traces![c] ? `${conditionName(c, shown.view.level)}: ${traces![c].prediction}, ${traces![c].correct ? "correct" : "wrong"}.` : []).join(" ")} </span>
                   {present.every((t) => t.matches_published)
                     ? `Computed now with seed ${shown.view.seed}. Equal to the published answers.`
                     : "Computed now. At least one answer differs from the published one."}
@@ -135,10 +137,13 @@ export function Explorer({ models }: { models: Models }) {
                   <li>◆ anchor{shown.view.task !== "QA1" && ", the fact about the object"}</li>
                   {shown.view.task !== "QA1" && <li>◇ other supporting fact</li>}
                   <li><i className="mark hatched" /> distractor</li>
-                  <li>attention 0 <i className="ramp" style={{ background: `linear-gradient(90deg, ${[0, 0.25, 0.5, 0.75, 1].map(attentionColor).join(",")})` }} /> 1</li>
+                  <li>attention 0 <Ramp /> 1</li>
                 </ul>
               </div>
-              <MemoryFigure traces={complete} level={shown.view.level} active={pointed ?? pinned} onPoint={setPointed} onPin={pin} />
+              <MemoryFigure rows={CONDITIONS.map((c) => ({ key: c, name: conditionName(c, shown.view.level), trace: { ...complete[c], attention: complete[c].attention! } }))}
+                links={[{ text: "ages move", kind: "move" }, { text: "same ages, gaps filled", kind: "keep" }]}
+                label="Attention of each hop on each sentence, placed by sentence age, in the three conditions. The table below gives the same values."
+                active={pointed ?? pinned} onPoint={setPointed} onPin={pin} />
               <Readout id={pointed ?? pinned} sentences={shown.detail.stories.distractors!} traces={complete} />
               <p className="small">Attention shows where the model reads. It does not prove how it reasons.</p>
             </section>

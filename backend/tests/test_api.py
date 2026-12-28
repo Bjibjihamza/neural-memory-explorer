@@ -123,7 +123,7 @@ def test_question_filters(client):
 
 def test_numbers_of_the_article(client):
     tables = {t["name"]: t for t in client.get("/data/results/index.json").json()}
-    assert len(tables) == 13 and all(t["status"] and t["sources"] for t in tables.values())
+    assert len(tables) == 14 and all(t["status"] and t["sources"] for t in tables.values())
     rows = client.get("/data/results/three_trainings.json").json()["rows"]
     at_20 = {(r["Task"], r["Training"]): r["With distractors"] for r in rows if r["N"] == 20}
     assert at_20 == {("QA1", "standard"): 67.1, ("QA2", "standard"): 71.2, ("QA3", "standard"): 80.0,
@@ -145,7 +145,7 @@ def test_the_planned_rule_gives_the_published_verdicts(client):
 
 def test_page_addresses(client):
     if (Path(app_file).resolve().parents[2] / "frontend/dist").exists():
-        for page in ("/", "/results", "/about"):
+        for page in ("/", "/results", "/ages", "/about"):
             assert "Neural Memory Research Explorer" in client.get(page).text
     assert client.get("/unknown").status_code == 404
 
@@ -175,3 +175,30 @@ def test_tables_are_the_published_ones():
                         assert text in ("", "–")
                     elif column != "Training":
                         assert str(value) == text
+
+
+def gap(client, **changes):
+    return client.post("/api/gap", json={"task": "QA2", "training": "standard", "seed": 42, "index": 3, **changes})
+
+
+@pytest.mark.parametrize("task, index", [("QA1", 0), ("QA2", 3), ("QA3", 958)])
+def test_gaps_change_only_the_right_ages(client, task, index):
+    result = gap(client, task=task, index=index).json()
+    normal = result["answers"][0]
+    assert result["matches_published"] and [(a["where"], a["amount"]) for a in result["answers"]] == \
+        [("none", 0)] + [(w, n) for w in ("before", "after") for n in (1, 2, 3, 5, 10)]
+    anchor = next(k for k, s in enumerate(normal["sentences"]) if s["anchor"])
+    for answer in result["answers"][1:]:
+        for k, (old, new) in enumerate(zip(normal["sentences"], answer["sentences"])):
+            moves = k < anchor or (k == anchor and answer["where"] == "after")  # sentences are in story order
+            assert new["text"] == old["text"] and new["age"] == old["age"] + answer["amount"] * moves
+        assert all(sum(weights) == pytest.approx(1, abs=1e-5) for weights in answer["attention"])
+
+
+@pytest.mark.parametrize("changes", [{"training": "original_rn"}, {"seed": 7}, {"model": "1-hop"}, {"amount": 4}, {"index": -1}])
+def test_gaps_only_for_published_experiments(client, changes):
+    assert gap(client, **changes).status_code == 422
+
+
+def test_gap_of_an_unknown_question(client):
+    assert gap(client, index=1000).status_code == 404

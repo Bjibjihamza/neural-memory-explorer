@@ -51,7 +51,11 @@ export function points(value: number) {
   const text = (100 * value).toFixed(1);
   return Number(text) === 0 ? "0.0" : text.replace("-", "\u2212");
 }
-export const interval = (low: number, high: number) => `[${points(low)}, ${points(high)}]`;
+/** Limits of an interval. A limit that rounds to the ``minimum`` of the rule keeps two decimals: 4.99 is below 5, and "5.0" would hide it. */
+export function interval(low: number, high: number, minimum?: number) {
+  const show = (v: number) => (minimum !== undefined && v !== minimum && points(v) === points(minimum) ? (100 * v).toFixed(2) : points(v));
+  return `[${show(low)}, ${show(high)}]`;
+}
 
 /** Accuracy of the five seeds. Empty if the experiment was not run. */
 export const seeds = (rows: AccuracyRow[], task: Task, k: Kind, condition: AccuracyRow["condition"], level: number) =>

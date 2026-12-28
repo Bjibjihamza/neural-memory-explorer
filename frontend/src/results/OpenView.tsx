@@ -26,7 +26,7 @@ export function OpenView({ data, task, onSelect }: { data: ResultsData; task: Ta
     {
       title: "Original noise on QA3 gives no clear answer", verdict: "inconclusive",
       row: { id: "O1", label: "O1", mean: rest.mean, values: rest.values, low: rest.seed_low, high: rest.seed_high, story: [rest.story_low, rest.story_high], minimum: 0.05 },
-      text: `With original noise, the ages still cost ${points(rest.mean)} points on QA3. The follow-up rule asked for both intervals above 5 points, and the seed interval starts just below it, at ${(100 * rest.seed_low).toFixed(2)}. The cost is positive in every seed, but its size is open.`,
+      text: `With original noise, the ages still cost ${points(rest.mean)} points on QA3. The follow-up rule asked for both intervals above 5 points, and the seed interval ${interval(rest.seed_low, rest.seed_high, 0.05)} starts just below it. The cost is positive in every seed, but its size is open.`,
     },
     {
       title: "The size of our main effect is poorly known", verdict: "supported", row: row("P"), link: "P",
@@ -42,7 +42,7 @@ export function OpenView({ data, task, onSelect }: { data: ResultsData; task: Ta
         {items.map((item) => (
           <article key={item.title}>
             <div>
-              <h3>{item.title}</h3>
+              <h2>{item.title}</h2>
               <p className="tags"><Chip verdict={item.verdict} />{item.link && <button className="text-button" onClick={() => onSelect(item.link!)}>See the rule and the new draws</button>}</p>
               <p>{item.text}</p>
             </div>
@@ -51,14 +51,14 @@ export function OpenView({ data, task, onSelect }: { data: ResultsData; task: Ta
         ))}
         <article className="wide">
           <div>
-            <h3>One hop did not learn two of the tasks</h3>
+            <h2>One hop did not learn two of the tasks</h2>
             <p>With one hop, the model stays near {oneHop("QA2")}% on clean QA2 stories and {oneHop("QA3")}% on QA3. It cannot tell us anything about robustness there. For tasks that need several facts, only one comparison between numbers of hops remained: 2 against 3 hops on QA2.</p>
           </div>
         </article>
       </div>
 
       <section className="other-questions">
-        <h3 className="part">High accuracy did not mean that the question is always used</h3>
+        <h2 className="part">High accuracy did not mean that the question is always used</h2>
         <p className="status">Follow-up, rules fixed before running</p>
         <p>We kept each clean {task} story ({TASKS[task].hint}) and asked another question whose answer in the story is different. A model that uses the question should give the new answer.</p>
         <ul className="legend spaced">

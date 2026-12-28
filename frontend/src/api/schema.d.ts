@@ -101,6 +101,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/gap": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Gap
+         * @description Run the 3-hop model on one clean story, with normal ages and with every published gap before and after the anchor.
+         */
+        post: operations["gap_api_gap_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -169,6 +189,71 @@ export interface components {
             index: number;
             /** Rule */
             rule: string;
+        };
+        /** GapAnswer */
+        GapAnswer: {
+            /**
+             * Where
+             * @description Place of the gap: just before or just after the anchor, in story order
+             * @enum {string}
+             */
+            where: "none" | "before" | "after";
+            /**
+             * Amount
+             * @description Empty ages in the gap
+             */
+            amount: number;
+            /** Prediction */
+            prediction: string;
+            /** Correct */
+            correct: boolean;
+            /** Probability Of Correct */
+            probability_of_correct: number;
+            /** Top Words */
+            top_words: components["schemas"]["Word"][];
+            /** Sentences */
+            sentences: components["schemas"]["Sentence"][];
+            /** Attention */
+            attention: number[][];
+        };
+        /**
+         * GapRequest
+         * @description The 3-hop model: the only one with published results for gaps.
+         */
+        GapRequest: {
+            /**
+             * Task
+             * @enum {string}
+             */
+            task: "QA1" | "QA2" | "QA3";
+            /**
+             * Training
+             * @enum {string}
+             */
+            training: "standard" | "random_age";
+            /** Seed */
+            seed: number;
+            /** Index */
+            index: number;
+        };
+        /** Gaps */
+        Gaps: {
+            /** Question */
+            question: string;
+            /** Answer */
+            answer: string;
+            /** Sentences Removed */
+            sentences_removed: number;
+            /**
+             * Answers
+             * @description Normal ages, then every published gap size before and after the anchor
+             */
+            answers: components["schemas"]["GapAnswer"][];
+            /**
+             * Matches Published
+             * @description Normal ages: same prediction, and probability within 0.0001. Single answers with a gap are not in the published package
+             */
+            matches_published: boolean;
         };
         /** HTTPValidationError */
         HTTPValidationError: {
@@ -526,6 +611,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Trace"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    gap_api_gap_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GapRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Gaps"];
                 };
             };
             /** @description Validation Error */

@@ -25,7 +25,7 @@ export function StoryTable(props: {
       <Fragment key={c}>
         <td className={`age col-${c}`}>{traces[c].sentences[k].age}</td>
         {traces[c].attention!.map((weights, h) => (
-          <td key={h} className={`weight col-${c}`} title={weights[k].toFixed(4)} style={{ background: attentionColor(weights[k]), color: weights[k] < 0.01 ? "#8c8c8c" : attentionInk(weights[k]) }}>
+          <td key={h} className={`weight col-${c}`} title={weights[k].toFixed(4)} style={{ background: attentionColor(weights[k]), color: weights[k] < 0.01 ? "#6b6f78" : attentionInk(weights[k]) }}>
             {weight(weights[k])}
           </td>
         ))}
@@ -80,7 +80,7 @@ export function StoryTable(props: {
                     <td className="age col-distractors" />
                     {traces.distractors.attention!.map((weights, h) => {
                       const sum = [s, ...more].reduce((total, d) => total + weights[position.distractors.get(d.id)!], 0);
-                      return <td key={h} className="weight col-distractors" title={`${sum.toFixed(4)} on these sentences together`} style={{ background: attentionColor(sum), color: sum < 0.01 ? "#8c8c8c" : attentionInk(sum) }}>{weight(sum)}</td>;
+                      return <td key={h} className="weight col-distractors" title={`${sum.toFixed(4)} on these sentences together`} style={{ background: attentionColor(sum), color: sum < 0.01 ? "#6b6f78" : attentionInk(sum) }}>{weight(sum)}</td>;
                     })}
                   </>
                 )}

@@ -1,12 +1,19 @@
 import type { Condition, Trace } from "../api/client";
 import { conditionName, conditionText, percent } from "../labels";
 
-export function Answer({ condition, level, trace, hasAges }: { condition: Condition; level: number; trace: Trace | null; hasAges: boolean }) {
+type Run = Pick<Trace, "prediction" | "correct" | "top_words"> & { answer: string };
+
+export const Answer = ({ condition, level, trace, hasAges }: { condition: Condition; level: number; trace: Trace | null; hasAges: boolean }) => (
+  <AnswerCard look={condition} title={conditionName(condition, level)} text={conditionText(condition, level, hasAges)} trace={trace} />
+);
+
+/** What one model answers to one version of the story. */
+export function AnswerCard({ look, title, text, trace }: { look: string; title: string; text: string; trace: Run | null }) {
   return (
-    <section className={`answer ${condition}`}>
+    <section className={`answer ${look}`}>
       <header>
-        <h3>{conditionName(condition, level)}</h3>
-        <p className="what">{conditionText(condition, level, hasAges)}</p>
+        <h3>{title}</h3>
+        <p className="what">{text}</p>
       </header>
       {trace ? (
         <>

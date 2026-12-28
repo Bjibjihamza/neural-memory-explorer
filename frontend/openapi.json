@@ -280,6 +280,45 @@
      }
     }
    }
+  },
+  "/api/gap": {
+   "post": {
+    "summary": "Gap",
+    "description": "Run the 3-hop model on one clean story, with normal ages and with every published gap before and after the anchor.",
+    "operationId": "gap_api_gap_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/GapRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Gaps"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
   }
  },
  "components": {
@@ -426,6 +465,151 @@
      "rule"
     ],
     "title": "Example"
+   },
+   "GapAnswer": {
+    "properties": {
+     "where": {
+      "type": "string",
+      "enum": [
+       "none",
+       "before",
+       "after"
+      ],
+      "title": "Where",
+      "description": "Place of the gap: just before or just after the anchor, in story order"
+     },
+     "amount": {
+      "type": "integer",
+      "title": "Amount",
+      "description": "Empty ages in the gap"
+     },
+     "prediction": {
+      "type": "string",
+      "title": "Prediction"
+     },
+     "correct": {
+      "type": "boolean",
+      "title": "Correct"
+     },
+     "probability_of_correct": {
+      "type": "number",
+      "title": "Probability Of Correct"
+     },
+     "top_words": {
+      "items": {
+       "$ref": "#/components/schemas/Word"
+      },
+      "type": "array",
+      "title": "Top Words"
+     },
+     "sentences": {
+      "items": {
+       "$ref": "#/components/schemas/Sentence"
+      },
+      "type": "array",
+      "title": "Sentences"
+     },
+     "attention": {
+      "items": {
+       "items": {
+        "type": "number"
+       },
+       "type": "array"
+      },
+      "type": "array",
+      "title": "Attention"
+     }
+    },
+    "type": "object",
+    "required": [
+     "where",
+     "amount",
+     "prediction",
+     "correct",
+     "probability_of_correct",
+     "top_words",
+     "sentences",
+     "attention"
+    ],
+    "title": "GapAnswer"
+   },
+   "GapRequest": {
+    "properties": {
+     "task": {
+      "type": "string",
+      "enum": [
+       "QA1",
+       "QA2",
+       "QA3"
+      ],
+      "title": "Task"
+     },
+     "training": {
+      "type": "string",
+      "enum": [
+       "standard",
+       "random_age"
+      ],
+      "title": "Training"
+     },
+     "seed": {
+      "type": "integer",
+      "title": "Seed"
+     },
+     "index": {
+      "type": "integer",
+      "minimum": 0.0,
+      "title": "Index"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "task",
+     "training",
+     "seed",
+     "index"
+    ],
+    "title": "GapRequest",
+    "description": "The 3-hop model: the only one with published results for gaps."
+   },
+   "Gaps": {
+    "properties": {
+     "question": {
+      "type": "string",
+      "title": "Question"
+     },
+     "answer": {
+      "type": "string",
+      "title": "Answer"
+     },
+     "sentences_removed": {
+      "type": "integer",
+      "title": "Sentences Removed"
+     },
+     "answers": {
+      "items": {
+       "$ref": "#/components/schemas/GapAnswer"
+      },
+      "type": "array",
+      "title": "Answers",
+      "description": "Normal ages, then every published gap size before and after the anchor"
+     },
+     "matches_published": {
+      "type": "boolean",
+      "title": "Matches Published",
+      "description": "Normal ages: same prediction, and probability within 0.0001. Single answers with a gap are not in the published package"
+     }
+    },
+    "type": "object",
+    "required": [
+     "question",
+     "answer",
+     "sentences_removed",
+     "answers",
+     "matches_published"
+    ],
+    "title": "Gaps"
    },
    "HTTPValidationError": {
     "properties": {

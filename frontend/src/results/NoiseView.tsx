@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { AccuracyRow } from "../api/client";
 import { Forest, ForestKey, type ForestRow } from "./Forest";
-import { KINDS, kindId, kindName, mean, points, seeds, TASK_LIST, type OriginalNoise, type ResultsData } from "./data";
+import { interval, KINDS, kindId, kindName, mean, points, seeds, TASK_LIST, type OriginalNoise, type ResultsData } from "./data";
 import { Lines } from "./Lines";
 import { MarkerIcon } from "./Marker";
 
@@ -31,23 +31,23 @@ export function NoiseView({ data, condition, level, onLevel }: { data: ResultsDa
         </tbody>
       </table>
 
-      <h3 className="part">Effects with 20 distractors</h3>
+      <h2 className="part">Effects with 20 distractors</h2>
       <ForestKey />
       <div className="three effects">
         <section>
-          <h4>Accuracy gained with extended noise</h4>
+          <h3>Accuracy gained with extended noise</h3>
           <p className="status">Planned, H4a to H4c. All supported.</p>
           <Forest label="Accuracy gained with extended noise" domain={[-2, 38]} compact rows={extended.map((h) => ({ id: h.hypothesis, label: h.hypothesis, mean: h.mean, values: h.values, low: h.seed_low, high: h.seed_high, story: [h.story_low, h.story_high], minimum: h.predicted_minimum }))} />
           <Values rows={extended.map((h, i) => [TASK_LIST[i], h.mean, h.seed_low, h.seed_high])} />
         </section>
         <section>
-          <h4>Age contrast that remains with original noise</h4>
-          <p className="status">Follow-up. At least 5 points on QA1 and QA2, inconclusive on QA3.</p>
+          <h3>Age contrast that remains with original noise</h3>
+          <p className="status">Follow-up. At least 5 points on QA1 and QA2, inconclusive on QA3, where the seed interval starts just below 5.</p>
           <Forest label="Age contrast that remains with original noise" domain={[-2, 38]} compact rows={original("O1").sort(byTask).map((r) => ({ ...row(r), minimum: 0.05 }))} />
           <Values rows={original("O1").sort(byTask).map((r) => [r.task, r.mean, r.seed_low, r.seed_high, r.answer!])} />
         </section>
         <section>
-          <h4>Reduction of the age contrast by original noise</h4>
+          <h3>Reduction of the age contrast by original noise</h3>
           <p className="status">Follow-up. Smaller on every task and in every seed.</p>
           <Forest label="Reduction of the age contrast by original noise" domain={[-2, 38]} compact rows={original("O2").sort(byTask).map(row)} />
           <Values rows={original("O2").sort(byTask).map((r) => [r.task, r.mean, r.seed_low, r.seed_high])} />
@@ -63,6 +63,6 @@ const byTask = (a: OriginalNoise, b: OriginalNoise) => a.task.localeCompare(b.ta
 /** Rows in the same order as the figure above. */
 const Values = ({ rows }: { rows: [string, number, number, number, string?][] }) => (
   <ol className="values">
-    {rows.map(([task, value, low, high, answer]) => <li key={task}><b>{task}</b> {points(value)} <span>[{points(low)}, {points(high)}]</span>{answer === "inconclusive" && <i>inconclusive</i>}</li>)}
+    {rows.map(([task, value, low, high, answer]) => <li key={task}><b>{task}</b> {points(value)} <span>{interval(low, high, answer ? 0.05 : undefined)}</span>{answer === "inconclusive" && <i>inconclusive</i>}</li>)}
   </ol>
 );

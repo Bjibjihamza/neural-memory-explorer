@@ -39,6 +39,8 @@ TABLES = {
     "each_draw": ("Mean and verdict in each of the 20 new draws", "follow-up", ["experiments/lab12_followup/draws_each.csv"]),
     "other_questions": ("Another question on the same story", "follow-up", ["experiments/lab12_followup/questions.csv"]),
     "gaps": ("Accuracy after a change of ages, test questions", "post-hoc", ["experiments/lab10/results/posthoc_test_interventions.csv"]),
+    "anchor_age_accuracy": ("Accuracy on QA2 by the new age of the anchor, 3-hop model without noise, test questions", "post-hoc",
+                            ["experiments/lab10/results/posthoc_test_accuracy_by_anchor_age_qa2.csv"]),
     "age_scores": ("Score given to each age, validation questions", "exploratory", ["experiments/lab10/results/recency_curves.csv"]),
     "anchor_ages": ("Age of the anchor fact in training, validation and test", "description of the data",
                     ["reports/paper/figures/data/anchor_ages.csv"]),

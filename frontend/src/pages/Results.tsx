@@ -1,4 +1,3 @@
-import { useEffect, useState } from "react";
 import type { AccuracyRow, Task, Training } from "../api/client";
 import { Choice } from "../components/Choice";
 import { Footer, Setup, Shell } from "../components/Shell";
@@ -9,6 +8,7 @@ import { interval, PREDICTIONS, points, type ResultsData, type Verdict } from ".
 import { ModelsView } from "../results/ModelsView";
 import { NoiseView } from "../results/NoiseView";
 import { OpenView } from "../results/OpenView";
+import { useChoices } from "../state";
 
 const VIEWS = {
   models: { name: "Models", title: "How much accuracy is lost?", status: "Planned for the total loss with 3 hops on QA2 and QA3 (H2a, H2b), otherwise descriptive" },
@@ -19,7 +19,7 @@ const VIEWS = {
 } as const;
 type ViewName = keyof typeof VIEWS;
 
-interface Choices {
+type Choices = {
   view: ViewName;
   condition: AccuracyRow["condition"];
   level: number;
@@ -27,29 +27,15 @@ interface Choices {
   verdict: Verdict | "all";
   hypothesis: string;
   task: Task;
-}
+};
 const START: Choices = { view: "models", condition: "distractors", level: 20, training: "all", verdict: "all", hypothesis: "P", task: "QA2" };
-const ALLOWED: { [K in keyof Choices]: readonly unknown[] } = {
+const ALLOWED = {
   view: Object.keys(VIEWS), condition: ["distractors", "age_shift"], level: [0, 5, 10, 20], training: ["all", ...Object.keys(TRAININGS)],
   verdict: ["all", "supported", "not supported", "inconclusive"], hypothesis: Object.keys(PREDICTIONS), task: Object.keys(TASKS),
 };
 
-function readAddress(): Choices {
-  const query = new URLSearchParams(window.location.search);
-  const asked = Object.entries(START).map(([key, start]) => {
-    const text = query.get(key), value = key === "level" && text !== null ? Number(text) : text;
-    return [key, ALLOWED[key as keyof Choices].includes(value) ? value : start];
-  });
-  return Object.fromEntries(asked) as Choices;
-}
-
 export function Results({ data }: { data: ResultsData }) {
-  const [c, set] = useState(readAddress);
-  const change = (part: Partial<Choices>) => set((old) => ({ ...old, ...part }));
-  useEffect(() => {
-    const query = new URLSearchParams(Object.entries(c).filter(([k, v]) => k === "view" || v !== START[k as keyof Choices]).map(([k, v]) => [k, String(v)]));
-    if (window.location.pathname === "/results") window.history.replaceState(null, "", `?${query}`);
-  }, [c]);
+  const [c, change] = useChoices("/results", START, ALLOWED);
   const open = (view: ViewName, part: Partial<Choices> = {}) => { change({ view, ...part }); window.scrollTo(0, 0); };
 
   const view = VIEWS[c.view];
@@ -62,7 +48,7 @@ export function Results({ data }: { data: ResultsData }) {
     models: `With 20 distractors, the model with 3 hops and no noise loses ${points(H("H2a").mean)} points on QA2 and ${points(H("H2b").mean)} on QA3. Choose “Only ages change” to see how much is lost without any distractor.`,
     contrasts: "Distractors do two things: they add content, and they make every earlier sentence older. The age-only control shows the second change alone.",
     noise: `Extended noise covers the tested ages and removes most of the loss: ${points(H("H4b").mean)} points gained on QA2. The original noise of the model helps less.`,
-    certainty: `${count("supported")} of 10 predictions were supported, ${count("not supported")} was not, and ${count("inconclusive")} is inconclusive. The primary effect is ${points(H("P").mean)} points, with an interval of ${interval(H("P").seed_low, H("P").seed_high)}.`,
+    certainty: `${count("supported")} of 10 predictions were supported, ${count("not supported")} was not, and ${count("inconclusive")} is inconclusive. The primary effect is ${points(H("P").mean)} points, with a 95% interval for the mean of ${interval(H("P").seed_low, H("P").seed_high)}.`,
     open: "Results against our predictions, and questions that these experiments cannot answer.",
   };
 
