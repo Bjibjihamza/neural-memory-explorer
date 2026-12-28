@@ -4,8 +4,10 @@ import { conditionName, conditionText, percent } from "../labels";
 export function Answer({ condition, level, trace, hasAges }: { condition: Condition; level: number; trace: Trace | null; hasAges: boolean }) {
   return (
     <section className={`answer ${condition}`}>
-      <h3>{conditionName(condition, level)}</h3>
-      <p className="what">{conditionText(condition, level, hasAges)}</p>
+      <header>
+        <h3>{conditionName(condition, level)}</h3>
+        <p className="what">{conditionText(condition, level, hasAges)}</p>
+      </header>
       {trace ? (
         <>
           <p className={`predicted ${trace.correct ? "right" : "wrong"}`}>

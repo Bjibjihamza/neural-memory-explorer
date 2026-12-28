@@ -36,7 +36,7 @@ export function MemoryFigure(props: {
   const narrow = width < 760;
   const left = narrow ? 14 : 226;
   const right = 10;
-  const step = Math.min((width - left - right) / (oldest + 1), 36);
+  const step = Math.min((width - left - right) / (oldest + 1), 44);
   const gap = step > 9 ? 2 : step > 5 ? 1 : 0.5;
   const row = narrow ? 18 : 22;
   const head = narrow ? 44 : 22; // the marks of the sentences; the name is above them on a phone
