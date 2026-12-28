@@ -40,7 +40,7 @@ export function useView(models: Models) {
     const { index, outcome, ...rest } = view;
     const query = new URLSearchParams(Object.entries({ ...rest, question: index }).map(([k, v]) => [k, String(v)]));
     if (outcome) query.set("show", outcome);
-    window.history.replaceState(null, "", `?${query}`);
+    if (window.location.pathname === "/") window.history.replaceState(null, "", `?${query}`);
   }, [view]);
   const change = useCallback((part: Partial<View>) => setView((old) => ({ ...old, ...part })), []);
   return [view, change] as const;

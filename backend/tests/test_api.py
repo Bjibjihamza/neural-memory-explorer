@@ -3,10 +3,12 @@ import csv
 import io
 import json
 import zipfile
+from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
 
+from app.main import __file__ as app_file
 from app.main import app
 from app.store import DATA, anchor_id
 
@@ -121,7 +123,7 @@ def test_question_filters(client):
 
 def test_numbers_of_the_article(client):
     tables = {t["name"]: t for t in client.get("/data/results/index.json").json()}
-    assert len(tables) == 11 and all(t["status"] and t["sources"] for t in tables.values())
+    assert len(tables) == 13 and all(t["status"] and t["sources"] for t in tables.values())
     rows = client.get("/data/results/three_trainings.json").json()["rows"]
     at_20 = {(r["Task"], r["Training"]): r["With distractors"] for r in rows if r["N"] == 20}
     assert at_20 == {("QA1", "standard"): 67.1, ("QA2", "standard"): 71.2, ("QA3", "standard"): 80.0,
@@ -129,6 +131,23 @@ def test_numbers_of_the_article(client):
                      ("QA1", "random_age"): 99.4, ("QA2", "random_age"): 96.4, ("QA3", "random_age"): 92.7}
     verdicts = {r["hypothesis"]: r["verdict"] for r in client.get("/data/results/hypotheses.json").json()["rows"]}
     assert verdicts["P"] == "supported" and verdicts["H3"] == "not supported" and verdicts["H5"] == "inconclusive"
+
+
+def test_the_planned_rule_gives_the_published_verdicts(client):
+    """The Results page shows each part of the rule, so the parts must lead to the published verdict."""
+    for r in client.get("/data/results/hypotheses.json").json()["rows"]:
+        minimum = r["predicted_minimum"]
+        supported = (r["mean"] >= minimum and min(r["values"]) > 0 and r["seed_low"] > 0 and r["story_low"] > 0
+                     and (r["hypothesis"] == "P" or r["p_holm"] < 0.05))
+        expected = "not supported" if r["seed_high"] < minimum else "supported" if supported else "inconclusive"
+        assert r["verdict"] == expected, r["hypothesis"]
+
+
+def test_page_addresses(client):
+    if (Path(app_file).resolve().parents[2] / "frontend/dist").exists():
+        for page in ("/", "/results", "/about"):
+            assert "Neural Memory Research Explorer" in client.get(page).text
+    assert client.get("/unknown").status_code == 404
 
 
 def test_tables_are_the_published_ones():

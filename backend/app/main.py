@@ -5,6 +5,7 @@ from typing import Annotated
 
 import torch
 from fastapi import FastAPI, HTTPException, Query
+from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
 from . import schemas as s
@@ -142,4 +143,6 @@ app.mount("/data/results", StaticFiles(directory=DATA / "results", check_dir=Fal
 # The interface, when it is built (npm run build in frontend/)
 PAGES = Path(__file__).resolve().parents[2] / "frontend/dist"
 if PAGES.exists():
+    for name in ("results", "about"):  # the interface chooses the page from the address
+        app.get(f"/{name}", include_in_schema=False)(lambda: FileResponse(PAGES / "index.html"))
     app.mount("/", StaticFiles(directory=PAGES, html=True), name="pages")

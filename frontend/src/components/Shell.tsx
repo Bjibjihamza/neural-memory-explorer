@@ -1,20 +1,24 @@
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
+import { Link } from "../router";
 
 export const ARTICLE = "https://doi.org/10.5281/zenodo.25701679";
 export const PACKAGE = "https://doi.org/10.5281/zenodo.25701730";
 export const CODE = "https://github.com/Bjibjihamza/neural-memory-reasoning";
 
-const NEXT = ["Results", "Which ages matter", "About"]; // pages of the next phases
+export type Page = "Explorer" | "Results" | "About";
 
 /** Navigation bar, column of controls, and work area. */
-export function Shell({ sidebar, children }: { sidebar: ReactNode; children: ReactNode }) {
+export function Shell({ page, sidebar, children }: { page: Page; sidebar: ReactNode; children: ReactNode }) {
+  const link = (name: Page, to: string) => <Link to={to} aria-current={page === name ? "page" : undefined}>{name}</Link>;
   return (
     <>
       <header className="bar">
-        <a className="brand" href="/">Neural Memory <span>Research Explorer</span></a>
+        <Link className="brand" to="/">Neural Memory <span>Research Explorer</span></Link>
         <nav className="pages" aria-label="Pages">
-          <a href="/" aria-current="page">Explorer</a>
-          {NEXT.map((page) => <span key={page} aria-disabled="true" title="This page is not built yet">{page}</span>)}
+          {link("Explorer", "/")}
+          {link("Results", "/results")}
+          <span aria-disabled="true" title="This page is not built yet">Which ages matter</span>
+          {link("About", "/about")}
         </nav>
         <nav className="links" aria-label="Publication">
           <a href={ARTICLE}>Article</a>
@@ -29,3 +33,20 @@ export function Shell({ sidebar, children }: { sidebar: ReactNode; children: Rea
     </>
   );
 }
+
+/** Controls of a page. On a small screen they are folded into one line that says what is chosen. */
+export function Setup({ name, summary, children }: { name: string; summary: string; children: ReactNode }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <button className="setup" aria-expanded={open} onClick={() => setOpen(!open)}><span><b>{name}</b> {summary}</span></button>
+      <div className={`sidebar-body ${open ? "open" : ""}`}>{children}</div>
+    </>
+  );
+}
+
+export const Footer = () => (
+  <footer className="colophon">
+    Models, test questions and results come from the <a href={PACKAGE}>published package</a> of <a href={ARTICLE}>When Does Neural Memory Fail?</a> by Hamza Bjibji. Nothing here is simulated or trained again. Story sentences: bAbI, CC BY 3.0.
+  </footer>
+);

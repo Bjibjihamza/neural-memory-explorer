@@ -5,7 +5,7 @@ Interactive companion of the article *When Does Neural Memory Fail? Investigatin
 It shows published results, and runs the published models on published test questions. It trains nothing and changes nothing.
 The model code is installed from the [research repository](https://github.com/Bjibjihamza/neural-memory-reasoning) at commit `4a7752e`. The data come from the [published package](https://doi.org/10.5281/zenodo.25701730).
 
-State: data, API and Explorer page. Next: results and about pages.
+State: data, API, and the pages Explorer, Results and About. Next: the page about sentence ages.
 
 ## Start
 ```
@@ -53,7 +53,7 @@ The types of the API come from `frontend/openapi.json` (`npm run types`). The ch
 | `models/` | the 100 published checkpoints, unchanged |
 | `predictions/` | their saved answers, unchanged |
 | `questions/` | 2,959 test questions with 20 distractors; stories with fewer distractors are parts of these |
-| `results/` | 11 published tables as JSON |
+| `results/` | 13 published tables as JSON |
 | `info.json` | DOIs, commit, default example and its rule |
 
 **Names:** `standard` is no noise, `original_rn` original noise, `random_age` extended noise. `age_shift` is the age-only control: the clean story with the ages of the story with distractors.

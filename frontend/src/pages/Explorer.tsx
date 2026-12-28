@@ -6,7 +6,7 @@ import { Browse } from "../components/Browse";
 import { Controls } from "../components/Controls";
 import { MemoryFigure, type Traces } from "../components/MemoryFigure";
 import { Outcomes } from "../components/Outcomes";
-import { ARTICLE, PACKAGE, Shell } from "../components/Shell";
+import { Footer, Setup, Shell } from "../components/Shell";
 import { StoryTable } from "../components/StoryTable";
 import { attentionColor, CONDITIONS, MODELS, TRAININGS, weight } from "../labels";
 import { closest, findConfiguration, useLoaded, useView, type View } from "../state";
@@ -42,7 +42,6 @@ function Readout({ id, sentences, traces }: { id: string | null; sentences: Sent
 export function Explorer({ models }: { models: Models }) {
   const [view, change] = useView(models);
   const [browsing, setBrowsing] = useState(false);
-  const [setup, setSetup] = useState(false); // controls on a small screen
   const [details, setDetails] = useState(false); // sentence table
   const [pointed, setPointed] = useState<string | null>(null);
   const [pinned, setPinned] = useState<string | null>(null);
@@ -76,20 +75,16 @@ export function Explorer({ models }: { models: Models }) {
   const isDefault = (Object.keys(example) as (keyof typeof example)[]).every((k) => example[k] === view[k]);
   const error = result.error ?? list.error;
 
+  const noise = view.model === "BoW" ? "" : `, ${view.training === "standard" ? "no" : TRAININGS[view.training].toLowerCase()} noise`;
   const sidebar = (
-    <>
-      <button className="setup" aria-expanded={setup} onClick={() => setSetup(!setup)}>
-        <span><b>Experiment</b> {view.task}, {MODELS[view.model].toLowerCase()}{!bagOfWords && `, ${view.training === "standard" ? "no" : TRAININGS[view.training].toLowerCase()} noise`}, {view.level} distractors, seed {view.seed}</span>
-      </button>
-      <div className={`sidebar-body ${setup ? "open" : ""}`}>
-        <Controls models={models} value={selection} onChange={(next) => change({ ...closest(models, next), ...(next.task !== view.task ? { index: 0, outcome: null } : {}) })} />
-        {list.data && <Outcomes questions={list.data} bagOfWords={bagOfWords} value={outcome} onChange={(next) => change({ outcome: next })} />}
-      </div>
-    </>
+    <Setup name="Experiment" summary={`${view.task}, ${MODELS[view.model].toLowerCase()}${noise}, ${view.level} distractors, seed ${view.seed}`}>
+      <Controls models={models} value={selection} onChange={(next) => change({ ...closest(models, next), ...(next.task !== view.task ? { index: 0, outcome: null } : {}) })} />
+      {list.data && <Outcomes questions={list.data} bagOfWords={bagOfWords} value={outcome} onChange={(next) => change({ outcome: next })} />}
+    </Setup>
   );
 
   return (
-    <Shell sidebar={sidebar}>
+    <Shell page="Explorer" sidebar={sidebar}>
       <div className="title">
         <h1>When does neural memory fail?</h1>
         <p>One question, three versions of its story. Only the ages change, then unrelated sentences are added.</p>
@@ -165,9 +160,7 @@ export function Explorer({ models }: { models: Models }) {
         </div>
       )}
 
-      <footer className="colophon">
-        Models, test questions and accuracies come from the <a href={PACKAGE}>published package</a> of <a href={ARTICLE}>When Does Neural Memory Fail?</a> by Hamza Bjibji. Nothing here is simulated or trained again. Story sentences: bAbI, CC BY 3.0.
-      </footer>
+      <Footer />
 
       {browsing && <Browse view={view} onChoose={(i) => change({ index: i })} onClose={() => setBrowsing(false)} />}
     </Shell>

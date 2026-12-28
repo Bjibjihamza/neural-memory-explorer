@@ -49,7 +49,10 @@ export interface Selection {
 
 export const loadModels = () => get<Models>("/api/models");
 
-export const loadAccuracy = () => get<{ rows: AccuracyRow[] }>("/data/results/accuracy_by_seed.json").then((table) => table.rows);
+/** Rows of one published table, made by data/build_data.py. */
+export const loadTable = <T,>(name: string) => get<{ rows: T[] }>(`/data/results/${name}.json`).then((table) => table.rows);
+
+export const loadAccuracy = () => loadTable<AccuracyRow>("accuracy_by_seed");
 
 export function loadQuestions(s: Selection, outcome: Outcome | null, offset: number, limit: number, signal?: AbortSignal) {
   const query = new URLSearchParams({

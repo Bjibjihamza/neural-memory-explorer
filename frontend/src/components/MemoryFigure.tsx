@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from "react";
 import type { Condition, Sentence, Trace } from "../api/client";
 import { attentionColor, attentionInk, CONDITIONS, conditionName, weight } from "../labels";
+import { useWidth } from "../useWidth";
 
 export type Traces = Record<Condition, Trace>;
 
@@ -10,17 +10,6 @@ const HATCH = "url(#hatch)";
 export const Diamond = ({ x, y, open, size = 5 }: { x: number; y: number; open: boolean; size?: number }) => (
   <path d={`M${x} ${y - size}l${size} ${size}l${-size} ${size}l${-size} ${-size}z`} fill={open ? "#fff" : "#1a1a1a"} stroke="#1a1a1a" strokeWidth="1.4" />
 );
-
-function useWidth() {
-  const ref = useRef<HTMLDivElement>(null);
-  const [width, setWidth] = useState(0);
-  useEffect(() => {
-    const observer = new ResizeObserver(([entry]) => setWidth(Math.floor(entry.contentRect.width)));
-    observer.observe(ref.current!);
-    return () => observer.disconnect();
-  }, []);
-  return [ref, width] as const;
-}
 
 /**
  * The three memories on one axis of sentence ages. Same place, same age: the reader sees that the clean sentences move
