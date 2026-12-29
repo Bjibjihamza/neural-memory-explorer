@@ -5,7 +5,7 @@ Interactive companion of the article *When Does Neural Memory Fail? Investigatin
 It shows published results, and runs the published models on published test questions. It trains nothing and changes nothing.
 The model code is installed from the [research repository](https://github.com/Bjibjihamza/neural-memory-reasoning) at commit `4a7752e`. The data come from the [published package](https://doi.org/10.5281/zenodo.25701730).
 
-Pages: Explorer, Results, Which ages matter, and About. Version 1.0.0, prepared for https://memnet.bjibjihamza.tech, not yet online.
+Pages: Explorer, Results, Which ages matter, and About. Version 1.0.0 is online at https://memnet.bjibjihamza.tech.
 
 ## Start
 ```
