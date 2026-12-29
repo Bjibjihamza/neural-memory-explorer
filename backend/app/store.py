@@ -5,6 +5,7 @@ The API and the check of all models (``backend/check_models.py``) use the same f
 """
 import json
 import os
+import threading
 from pathlib import Path
 
 import numpy as np
@@ -73,6 +74,8 @@ def saved_key(condition, level):
 
 
 class Store:
+    one_at_a_time = threading.Lock()  # on one CPU, runs that compete for it are slower than runs in a queue
+
     def __init__(self, folder=DATA):
         if not (folder / "info.json").exists():
             raise RuntimeError(f"No data in {folder}. Run: python data/build_data.py")
@@ -110,7 +113,7 @@ class Store:
     def predict(self, name, tensors, ages=None):
         """Probability of every word, and attention (questions, hops, sentences) or None."""
         stories, questions, _ = tensors
-        with torch.inference_mode():
+        with self.one_at_a_time, torch.inference_mode():
             logits, attention = self.networks[name](stories, questions, *(() if ages is None else (ages,)))
             return torch.softmax(logits, dim=-1), attention
 

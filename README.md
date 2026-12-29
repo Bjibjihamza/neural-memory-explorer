@@ -19,9 +19,10 @@ python -m uvicorn app.main:app
 ```
 Open http://127.0.0.1:8000. For work on the interface, `npm run dev` in `frontend/` updates the page while the API runs.
 
-`build_data.py` downloads 33 MB from Zenodo and stops if a checksum is wrong. The API documentation is at http://127.0.0.1:8000/api/docs.
+`build_data.py` downloads 33 MB from Zenodo and stops if a checksum is wrong. The description of the API is at http://127.0.0.1:8000/api/openapi.json.
 
-The Docker image contains only the API for now: `python data/build_data.py`, then `docker compose up --build`.
+The Docker image contains the interface, the API and the data: `python data/build_data.py`, then `docker compose up --build`.
+`deploy/` has the nginx site and `check.py`, which checks a running Explorer: `python deploy/check.py http://127.0.0.1:8000`.
 
 ## Check
 From `backend/`:

@@ -146,6 +146,7 @@ def test_the_planned_rule_gives_the_published_verdicts(client):
 def test_page_addresses(client):
     if (Path(app_file).resolve().parents[2] / "frontend/dist").exists():
         for page in ("/", "/results", "/ages", "/about"):
+            assert client.head(page).status_code == 200
             assert "Neural Memory Research Explorer" in client.get(page).text
     assert client.get("/unknown").status_code == 404
 
@@ -202,3 +203,9 @@ def test_gaps_only_for_published_experiments(client, changes):
 
 def test_gap_of_an_unknown_question(client):
     assert gap(client, index=1000).status_code == 404
+
+
+def test_headers(client):
+    answer = client.get("/api/health")
+    assert "default-src 'self'" in answer.headers["Content-Security-Policy"] and answer.headers["Cache-Control"] == "no-store"
+    assert client.get("/data/results/index.json").headers["Cache-Control"] == "no-cache"

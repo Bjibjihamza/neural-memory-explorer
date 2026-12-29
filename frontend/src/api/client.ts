@@ -34,6 +34,7 @@ async function request<T>(url: string, init?: RequestInit): Promise<T> {
     throw new Error("The model service cannot be reached.");
   });
   if (!answer.ok) {
+    if (answer.status === 429) throw new Error("Too many requests in a short time. Wait a few seconds.");
     const body = await answer.json().catch(() => null);
     throw new Error(typeof body?.detail === "string" ? body.detail : `The model service answered with error ${answer.status}`);
   }

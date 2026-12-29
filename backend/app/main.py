@@ -1,4 +1,5 @@
 """Neural Memory Research Explorer: API. Start it from backend/: uvicorn app.main:app"""
+import os
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Annotated
@@ -28,8 +29,29 @@ async def lifespan(app):
     yield
 
 
-app = FastAPI(title="Neural Memory Research Explorer", version="0.1.0", lifespan=lifespan,
-              docs_url="/api/docs", redoc_url=None, openapi_url="/api/openapi.json")
+app = FastAPI(title="Neural Memory Research Explorer", version="1.0.0", lifespan=lifespan,
+              docs_url=None, redoc_url=None, openapi_url="/api/openapi.json")
+
+# Everything comes from this server: no other site is contacted, and no other site can show the pages in a frame
+SECURITY = {
+    "Content-Security-Policy": "default-src 'self'; img-src 'self' data:; font-src 'self' data:; object-src 'none'; base-uri 'none'; "
+                               "form-action 'none'; frame-ancestors 'self'",
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "strict-origin-when-cross-origin",
+    "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
+}
+
+
+@app.middleware("http")
+async def add_headers(request, call_next):
+    answer = await call_next(request)
+    answer.headers.update(SECURITY)
+    path = request.url.path
+    if path.startswith("/assets/") and answer.status_code == 200:
+        answer.headers["Cache-Control"] = "public, max-age=31536000, immutable"  # the name changes with the content
+    else:
+        answer.headers["Cache-Control"] = "no-store" if path.startswith("/api/") else "no-cache"
+    return answer
 
 
 def find_model(task, model, training, seed):
@@ -166,8 +188,8 @@ def gap(request: s.GapRequest) -> s.Gaps:
 app.mount("/data/results", StaticFiles(directory=DATA / "results", check_dir=False), name="results")
 
 # The interface, when it is built (npm run build in frontend/)
-PAGES = Path(__file__).resolve().parents[2] / "frontend/dist"
+PAGES = Path(os.environ.get("EXPLORER_PAGES") or Path(__file__).resolve().parents[2] / "frontend/dist")
 if PAGES.exists():
     for name in ("results", "ages", "about"):  # the interface chooses the page from the address
-        app.get(f"/{name}", include_in_schema=False)(lambda: FileResponse(PAGES / "index.html"))
+        app.api_route(f"/{name}", methods=["GET", "HEAD"], include_in_schema=False)(lambda: FileResponse(PAGES / "index.html"))
     app.mount("/", StaticFiles(directory=PAGES, html=True), name="pages")

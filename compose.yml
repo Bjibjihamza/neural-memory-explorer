@@ -1,12 +1,19 @@
+# On this computer: docker compose up --build. On the server: the same file, with EXPLORER_PORT in .env and an image that is already built.
+name: neural-memory-explorer
 services:
   explorer:
     build: .
-    image: neural-memory-explorer:0.1.0
-    ports: ["127.0.0.1:8000:8000"]
+    image: neural-memory-explorer:${EXPLORER_VERSION:-1.0.0}
+    ports: ["127.0.0.1:${EXPLORER_PORT:-8000}:8000"]
     cpus: 1
+    cpu_shares: 256  # the other applications of the server go first when it is busy
     mem_limit: 768m
+    memswap_limit: 768m
+    pids_limit: 128
     read_only: true
-    tmpfs: [/tmp]
+    tmpfs: ["/tmp:size=16m"]
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
-    restart: on-failure
+    restart: unless-stopped
+    logging:
+      options: {max-size: "5m", max-file: "2"}
