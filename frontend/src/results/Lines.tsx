@@ -28,7 +28,7 @@ export function Lines(props: {
   };
   const shown = lines.find((l) => l.id === active);
   return (
-    <figure className="lines">
+    <figure className="lines panel">
       <figcaption><b>{task}</b> {TASKS[task].hint}</figcaption>
       <div ref={ref}>
         {width > 0 && (

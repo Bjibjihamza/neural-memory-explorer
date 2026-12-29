@@ -1,4 +1,5 @@
 import type { Task } from "../api/client";
+import { More } from "../components/More";
 import { Standing } from "../components/Standing";
 import { mean } from "../results/data";
 import { useWidth } from "../useWidth";
@@ -26,10 +27,10 @@ export function ScoresView({ data, task, training, hop, age, onAge }: { data: Ag
   const chosen = at(age);
 
   return (
-    <>
+    <section className="panel">
       <p className="finding">
         {hop > 1 ? "The scores of later hops are averages over what the model has already read, and they are harder to interpret."
-          : training === "random_age" ? `With extended noise, the score at age 5 is ${number(mean(at(5)))}, against ${number(mean(at(4)))} at age 4.`
+          : training === "random_age" ? `With extended age noise, the score at age 5 is ${number(mean(at(5)))}, against ${number(mean(at(4)))} at age 4.`
             : task === "QA1" ? `Familiar ages without an anchor score lower (${number(range(5, 9))} on average for ages 5 to 9) than ages that were never trained (${number(range(10, 29))} for ages 10 to 29).`
               : `The score falls from ${number(mean(at(4)))} at age 4, the last age of the anchor in training, to ${number(mean(at(5)))} at age 5.`}
       </p>
@@ -53,7 +54,7 @@ export function ScoresView({ data, task, training, hop, age, onAge }: { data: Ag
             <circle cx={x(age)} cy={y(mean(chosen))} r="5" fill="#4a3aa7" stroke="#fff" strokeWidth="1.5" />
             {Array.from({ length: LAST + 1 }, (_, a) => a).filter((a) => a % 5 === 0).map((a) => <text key={a} x={x(a)} y={H - B + 20} textAnchor="middle" className="tick">{a}</text>)}
             <text x={width - R} y={H - 3} textAnchor="end">sentence age</text>
-            <text x={L} y={H - 3}>vertical: logit component</text>
+            <text x={L} y={H - 3}>{width < 290 ? "logit component" : "vertical: logit component"}</text>
             {Array.from({ length: LAST + 1 }, (_, a) => <rect key={a} x={x(a) - step / 2} y="0" width={step} height={H} fill="transparent" className="pick" onClick={() => onAge(a)} />)}
           </svg>
         )}
@@ -64,7 +65,8 @@ export function ScoresView({ data, task, training, hop, age, onAge }: { data: Ag
         <div><dt>Anchor at this age in training</dt><dd>{anchors.at(age).toLocaleString("en")} <small>of {anchors.total.toLocaleString("en")} questions</small></dd></div>
         {known !== null && <div><dt>Any sentence at this age in training</dt><dd>{age <= known ? "yes" : "never"}</dd></div>}
       </dl>
-      <p className="small">An age score is one component of an attention logit. It can be negative, and the scores do not sum to 1. A higher score raises the logit of a sentence only because of its age. The attention that the sentence receives also depends on its words and on the logits of all other sentences. In hop 1, the two components are separated exactly. Scales differ between tasks and trainings.</p>
-    </>
+      <p className="small">An age score is one component of an attention logit, not an attention probability. It can be negative, and the scores do not sum to 1.</p>
+      <More label="How to read a score">A higher score raises the logit of a sentence only because of its age. The attention that the sentence receives also depends on its words and on the logits of all other sentences. In hop 1, the two components are separated exactly. Scales differ between tasks and trainings.</More>
+    </section>
   );
 }

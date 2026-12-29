@@ -3,6 +3,7 @@ import { useWidth } from "../useWidth";
 import { contrastSeeds, KINDS, kindId, learned, mean, noiseName, points, TASK_LIST, type Kind, type ResultsData } from "./data";
 import { MarkerIcon } from "./Marker";
 import { MODELS } from "../labels";
+import { More } from "../components/More";
 
 const FROM = -3, TO = 40;
 
@@ -32,7 +33,7 @@ function Bars({ age, content }: { age: number[]; content: number[] }) {
 function Axis() {
   const [ref, width] = useWidth();
   const x = (t: number) => 4 + ((t - FROM) / (TO - FROM)) * (width - 10);
-  return <div ref={ref}>{width > 0 && <svg width={width} height="20" aria-hidden="true">{(width < 130 ? [0, 20, 40] : [0, 10, 20, 30, 40]).map((t) => <text key={t} x={x(t)} y="14" textAnchor={t === 40 ? "end" : "middle"}>{t}</text>)}</svg>}</div>;
+  return <div ref={ref}>{width > 0 && <svg width={width} height="20" aria-hidden="true">{(width < 80 ? [0, 40] : width < 130 ? [0, 20, 40] : [0, 10, 20, 30, 40]).map((t) => <text key={t} x={x(t)} y="14" textAnchor={t === 40 ? "end" : "middle"}>{t}</text>)}</svg>}</div>;
 }
 
 /** The loss in two steps: first only the ages change, then the distractors are added. */
@@ -43,10 +44,10 @@ export function ContrastsView({ data, level, training }: { data: ResultsData; le
       return values ? [{ task, k, ...values }] : [];
     }),
   ) as { task: Task; k: Kind; age: number[]; content: number[] }[];
-  const noise = training === "standard" ? "Without noise" : `With ${noiseName(training)}`;
+  const noise = training === "standard" ? "Without age noise" : `With ${noiseName(training)}`;
   const always = rows.every((r) => r.age.every((a, i) => a > r.content[i]));
   return (
-    <>
+    <section className="panel">
       <p className="finding">
         {always
           ? `${noise}, the ages cost more than the content in every seed of ${rows.length === 1 ? "this experiment" : `all ${rows.length} experiments`}.`
@@ -71,7 +72,8 @@ export function ContrastsView({ data, level, training }: { data: ResultsData; le
           ))}
         </tbody>
       </table>
-      <p className="small">This comparison was not one of the planned hypotheses. The experiments share questions, distractors and models, so they are not independent successes, and there is no p-value. The two contrasts are steps of one test in a fixed order, not independent causes.</p>
-    </>
+      <p className="small">The two contrasts are steps of one test in a fixed order, not independent causes.</p>
+      <More label="How far this goes">This comparison was not one of the planned hypotheses. The experiments share questions, distractors and models, so they are not independent successes, and there is no p-value.</More>
+    </section>
   );
 }

@@ -1,14 +1,13 @@
-import type { Condition, Trace } from "../api/client";
-import { conditionName, conditionText, percent } from "../labels";
+import type { Trace } from "../api/client";
+import { percent } from "../labels";
 
-type Run = Pick<Trace, "prediction" | "correct" | "top_words"> & { answer: string };
+type Run = Pick<Trace, "prediction" | "correct" | "top_words" | "probability_of_correct"> & { answer: string };
+const SHORT = 3;
 
-export const Answer = ({ condition, level, trace, hasAges }: { condition: Condition; level: number; trace: Trace | null; hasAges: boolean }) => (
-  <AnswerCard look={condition} title={conditionName(condition, level)} text={conditionText(condition, level, hasAges)} trace={trace} />
-);
-
-/** What one model answers to one version of the story. */
-export function AnswerCard({ look, title, text, trace }: { look: string; title: string; text: string; trace: Run | null }) {
+/** What one model answers to one version of the story. The three most probable words, and always the correct one. */
+export function AnswerCard({ look, title, text, trace, details }: { look: string; title: string; text: string; trace: Run | null; details: boolean }) {
+  const words = trace ? trace.top_words.slice(0, details ? undefined : SHORT) : [];
+  if (trace && !words.some((w) => w.word === trace.answer)) words.push({ word: trace.answer, probability: trace.probability_of_correct });
   return (
     <section className={`answer ${look}`}>
       <header>
@@ -19,10 +18,10 @@ export function AnswerCard({ look, title, text, trace }: { look: string; title: 
         <>
           <p className={`predicted ${trace.correct ? "right" : "wrong"}`}>
             <span className="word">{trace.prediction}</span>
-            <span className="verdict">{trace.correct ? "correct" : "wrong"}</span>
+            <span className="verdict">{trace.correct ? "Correct" : "Incorrect"}</span>
           </p>
-          <ol className="words" aria-label="Five most probable words">
-            {trace.top_words.map((w) => (
+          <ol className="words" aria-label="Most probable words, and the correct answer">
+            {words.map((w) => (
               <li key={w.word} className={w.word === trace.answer ? "is-answer" : undefined}>
                 <span>{w.word}</span>
                 <span className="track"><i style={{ width: `${100 * w.probability}%` }} /></span>
@@ -37,3 +36,7 @@ export function AnswerCard({ look, title, text, trace }: { look: string; title: 
     </section>
   );
 }
+
+export const DetailsButton = ({ open, onToggle }: { open: boolean; onToggle: () => void }) => (
+  <button className="text-button" aria-expanded={open} onClick={onToggle}>{open ? "Show fewer words" : "Show more words"}</button>
+);

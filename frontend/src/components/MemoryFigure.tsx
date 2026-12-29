@@ -36,7 +36,7 @@ export function MemoryFigure(props: {
   const hops = rows[0].trace.attention.length;
   const oldest = Math.max(...rows.flatMap((r) => r.trace.sentences.map((s) => s.age)));
   const narrow = width < 760;
-  const left = narrow ? 14 : 226;
+  const left = narrow ? 14 : 208;
   const right = 10;
   const step = Math.min((width - left - right) / (oldest + 1), 44);
   const gap = step > 9 ? 2 : step > 5 ? 1 : 0.5;
@@ -87,8 +87,8 @@ export function MemoryFigure(props: {
               <g key={key}>
                 <text className="name" x={narrow ? left : 0} y={y + (narrow ? 14 : head + 14)}>{name}</text>
                 {narrow
-                  ? <text className="result" x={width - right} y={y + 14} textAnchor="end">{trace.prediction}{width > 330 && (trace.correct ? ", correct" : ", wrong")}</text>
-                  : <text className="result" x={0} y={y + head + 33}>{trace.prediction}, {trace.correct ? "correct" : "wrong"}</text>}
+                  ? <text className="result" x={width - right} y={y + 14} textAnchor="end">{trace.prediction}{width > 330 && (trace.correct ? ", correct" : ", incorrect")}</text>
+                  : <text className="result" x={0} y={y + head + 33}>{trace.prediction}, {trace.correct ? "correct" : "incorrect"}</text>}
                 {!narrow && Array.from({ length: hops }, (_, h) => (
                   <text key={h} className="hop" x={left - 8} y={y + head + h * row + row / 2 + 4} textAnchor="end">{hops === 1 ? "" : `hop ${h + 1}`}</text>
                 ))}
@@ -108,7 +108,7 @@ export function MemoryFigure(props: {
                       return (
                         <g key={h}>
                           <rect x={x(s.age) + gap / 2} y={y + head + h * row + 1} width={step - gap} height={row - 2} fill={attentionColor(p)} stroke="#c9cfda" strokeWidth={step > 9 ? 0.8 : 0.4} />
-                          {step >= 26 && p >= 0.1 && <text className="cell" x={x(s.age) + step / 2} y={y + head + h * row + row / 2 + 4} style={{ fill: attentionInk(p) }}>{weight(p)}</text>}
+                          {step >= 24 && p >= 0.1 && <text className="cell" x={x(s.age) + step / 2} y={y + head + h * row + row / 2 + 4} style={{ fill: attentionInk(p) }}>{weight(p)}</text>}
                         </g>
                       );
                     })}
@@ -122,7 +122,7 @@ export function MemoryFigure(props: {
           {ticks.map((t) => <text key={t} className="tick" x={x(t) + step / 2} y={bottom + 18}>{t}</text>)}
         </svg>
       )}
-      <p className="axis">Sentence age: number of sentences that come after it. The question is asked at the right.</p>
+      <p className="axis">Sentence age: number of positions between the sentence and the question, at the right. Empty positions count too.</p>
     </div>
   );
 }

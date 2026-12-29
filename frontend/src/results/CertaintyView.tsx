@@ -1,6 +1,7 @@
 import { interval, points, PREDICTIONS, type Hypothesis, type ResultsData, type Verdict } from "./data";
 import { Forest, ForestKey } from "./Forest";
 import { useWidth } from "../useWidth";
+import { More } from "../components/More";
 
 export const Chip = ({ verdict }: { verdict: Verdict }) => <span className={`chip ${verdict.replace(" ", "-")}`}>{verdict}</span>;
 
@@ -69,17 +70,19 @@ export function CertaintyView({ data, verdict, selected, onSelect }: { data: Res
   const h = shown.find((r) => r.hypothesis === selected) ?? shown[0];
   return (
     <>
-      <ForestKey />
       <div className="with-detail">
-        <div>
+        <section className="panel" aria-labelledby="forest-title">
+          <header className="panel-head"><h2 id="forest-title">Predictions and measured effects</h2></header>
+          <ForestKey />
           <Forest label="Planned hypotheses" domain={[-5, 65]} selected={h.hypothesis} onSelect={onSelect}
             rows={shown.map((r) => ({ id: r.hypothesis, tag: r.hypothesis, label: PREDICTIONS[r.hypothesis].short, mean: r.mean, values: r.values, low: r.seed_low, high: r.seed_high, story: [r.story_low, r.story_high], minimum: r.predicted_minimum }))} />
           <div className="row-picker" role="group" aria-label="Hypothesis">
             {shown.map((r) => <button key={r.hypothesis} aria-pressed={r.hypothesis === h.hypothesis} onClick={() => onSelect(r.hypothesis)}>{r.hypothesis}</button>)}
           </div>
-          <p className="small">Both intervals show the uncertainty about the mean effect: the seed interval because only five models were trained, the story interval because only some test stories were used. They are not the range in which a single new training run is expected to fall, which would be wider than the seed interval. Neither includes the data split or the draw of distractors.</p>
-        </div>
-        <aside className="detail" aria-live="polite">
+          <p className="small">The intervals show the uncertainty about the mean effect. They are not the range in which a single new training run is expected to fall.</p>
+          <More label="What the intervals include">The seed interval is wide because only five models were trained, the story interval because only some test stories were used. The range of a single new training run would be wider than the seed interval. Neither interval includes the data split or the draw of distractors.</More>
+        </section>
+        <aside className="detail panel" aria-live="polite">
           <header><h2>{h.hypothesis === "P" ? "Primary hypothesis" : `Hypothesis ${h.hypothesis}`}</h2><Chip verdict={h.verdict} /></header>
           <p>{PREDICTIONS[h.hypothesis].long}</p>
           {PREDICTIONS[h.hypothesis].seen && <p className="small">This repeats an effect that was already seen on validation questions.</p>}

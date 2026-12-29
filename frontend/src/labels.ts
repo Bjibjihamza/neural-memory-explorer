@@ -10,29 +10,29 @@ export const TASKS: Record<Task, { name: string; hint: string }> = {
 };
 export const MODELS: Record<Model, string> = { BoW: "Bag of words", "1-hop": "1 hop", "2-hop": "2 hops", "3-hop": "3 hops" };
 export const TRAININGS: Record<Training, string> = { standard: "None", original_rn: "Original", random_age: "Extended" };
-/** Empty ages placed at random in the training stories (Section 4 of the article). */
+/** Age noise: empty ages placed at random in the training stories (Section 4 of the article). */
 export const noiseHint = (model: Model, training: Training, task: Task) =>
   model === "BoW" ? "this model has no ages"
-    : { standard: "normal ages", original_rn: task === "QA1" ? "at most 1 empty age" : "at most 5 empty ages", random_age: "0 to 20 empty ages" }[training];
+    : { standard: "normal training ages", original_rn: task === "QA1" ? "up to 1 empty age" : "up to 5 empty ages", random_age: "0 to 20 empty ages" }[training];
 /** Colors of the models in the article. */
 export const MODEL_COLORS: Record<Model, string> = { BoW: "#e0722a", "1-hop": "#2e80d8", "2-hop": "#b02c68", "3-hop": "#4a3aa7" };
 
 export const conditionName = (condition: Condition, level: number) =>
-  ({ clean: "Clean story", age_shift: "Only the ages change", distractors: `${level} distractors added` })[condition];
+  ({ clean: "Clean story", age_shift: "Age-only control", distractors: `${level} distractors added` })[condition];
 
 export const conditionText = (condition: Condition, level: number, hasAges: boolean) =>
   ({
-    clean: "The original story, with its normal ages.",
-    age_shift: `The same sentences, as old as they would be among ${level} distractors.`,
-    distractors: hasAges ? `The same ages, with ${level} unrelated sentences in the gaps.` : `The original story, with ${level} unrelated sentences.`,
+    clean: "Original sentences and ages",
+    age_shift: `Same sentences, ages as among ${level} distractors`,
+    distractors: hasAges ? "Same ages, unrelated sentences in the gaps" : "Original story with unrelated sentences",
   })[condition];
 
 export const outcomeName = (outcome: Outcome, bagOfWords: boolean) =>
   ({
-    correct: "Correct everywhere",
-    lost_with_ages: "Lost when only the ages change",
-    lost_with_content: bagOfWords ? "Lost with the distractors" : "Lost only with the distractors",
-    wrong_on_clean: "Wrong on the clean story",
+    correct: "Correct throughout",
+    lost_with_ages: "Lost with ages only",
+    lost_with_content: bagOfWords ? "Lost with distractors" : "Lost only with distractors",
+    wrong_on_clean: "Incorrect on clean story",
   })[outcome];
 
 /** 0.9997 -> "> 99.9%": a rounded 100% would hide that it is not certain. */

@@ -1,12 +1,14 @@
 import type { Task } from "../api/client";
+import { Icon } from "../components/Icon";
+import { More } from "../components/More";
 import { Standing } from "../components/Standing";
 import { mean, points } from "../results/data";
 import { useWidth } from "../useWidth";
 import { countAges, OLDEST, SOURCES, type AgesData } from "./data";
 
 const ROWS = [
-  { source: SOURCES.standard, name: "Training, no noise", color: "#8f99ad" },
-  { source: SOURCES.random_age, name: "Training, extended noise", color: "#c3c9d5" },
+  { source: SOURCES.standard, name: "Training, no age noise", color: "#8f99ad" },
+  { source: SOURCES.random_age, name: "Training, extended age noise", color: "#c3c9d5" },
   { source: SOURCES.test, name: "Test, 20 distractors", color: "#00907f" },
 ];
 const AGES = Array.from({ length: OLDEST + 1 }, (_, i) => i);
@@ -40,7 +42,7 @@ function Counts({ data, task, age, onAge }: { data: AgesData; task: Task; age: n
             );
           })}
           <line x1={x(limit + 1)} x2={x(limit + 1)} y1="0" y2={height - 22} stroke="#1a1a1a" strokeWidth="1.6" />
-          <text className="limit" x={x(limit + 1) + 6} y="13">{width > 420 ? "no anchor is older in training without noise" : "none older without noise"}</text>
+          <text className="limit" x={x(limit + 1) + 6} y="13">{width > 420 ? "no anchor is older in training without age noise" : "none older without noise"}</text>
           {AGES.map((a) => (a % 5 === 0 || a === age) && (step > 20 || a === age || Math.abs(a - age) > 1) && <text key={a} className={a === age ? "tick chosen" : "tick"} x={x(a) + step / 2} y={height - 5} textAnchor="middle">{a}</text>)}
           {AGES.map((a) => <rect key={a} x={x(a)} y="0" width={step} height={height} fill="transparent" className="pick" onClick={() => onAge(a)} />)}
         </svg>
@@ -118,24 +120,26 @@ export function AnchorView({ data, task, age, onAge, onTry }: { data: AgesData; 
   const counts = ROWS.map((r) => ({ ...r, ...countAges(data, task, r.source) }));
   return (
     <>
-      <section aria-labelledby="ages-title">
+      <section className="panel" aria-labelledby="ages-title">
         <h2 id="ages-title">Ages of the anchor in {task}</h2>
-        <Standing>published counts of the stories, for the clean training stories and the test stories with distractors</Standing>
+        <Standing>published counts of the clean training stories and of the test stories with distractors</Standing>
         <Counts data={data} task={task} age={age} onAge={onAge} />
         <dl className="at-age" aria-live="polite">
           {counts.map((c) => (
             <div key={c.source}><dt><i style={{ background: c.color }} />{c.name}</dt><dd>{points(c.at(age) / c.total)}% <small>{c.at(age).toLocaleString("en")} of {c.total.toLocaleString("en")} questions at age {age}</small></dd></div>
           ))}
         </dl>
-        <p className="small">Extended noise draws new ages for every training story each time. The figure counts one draw for each question.</p>
+        <More label="About extended age noise">Extended age noise draws new ages for every training story each time. The figure counts one draw for each question.</More>
       </section>
-      <section className="part-section" aria-labelledby="steps-title">
+      <section className="panel" aria-labelledby="steps-title">
         <h2 id="steps-title">Does accuracy fall at this boundary?</h2>
-        <Standing>published test accuracy, QA2, 3 hops, no noise</Standing>
+        <Standing>published test accuracy, QA2, 3 hops, no age noise</Standing>
         <p>A gap of empty ages after the anchor makes it older. The questions are then grouped by the new age.</p>
         <Steps data={data} age={age} onAge={onAge} />
-        <p className="small">Along a line, the points contain different questions, which could differ in difficulty. The age of the anchor alone does not decide: at age 5, accuracy depends on the gap that led there. The next experiment uses the same questions twice.</p>
-        <button className="button go" onClick={onTry}>Move the anchor of one question</button>
+        <div className="closing">
+          <p className="small">The points of a line contain different questions, which could differ in difficulty. The age alone does not decide: at age 5, accuracy depends on the gap that led there. The next experiment uses the same questions twice.</p>
+          <button className="button primary" onClick={onTry}>Explore gap placement<Icon name="right" size={16} /></button>
+        </div>
       </section>
     </>
   );
