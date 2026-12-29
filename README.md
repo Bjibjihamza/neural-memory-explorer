@@ -5,7 +5,7 @@ Interactive companion of the article *When Does Neural Memory Fail? Investigatin
 It shows published results, and runs the published models on published test questions. It trains nothing and changes nothing.
 The model code is installed from the [research repository](https://github.com/Bjibjihamza/neural-memory-reasoning) at commit `4a7752e`. The data come from the [published package](https://doi.org/10.5281/zenodo.25701730).
 
-State: complete on a local computer, with the pages Explorer, Results, Which ages matter and About. Not deployed.
+Pages: Explorer, Results, Which ages matter, and About. Version 1.0.0, prepared for https://memnet.bjibjihamza.tech, not yet online.
 
 ## Start
 ```
@@ -21,8 +21,15 @@ Open http://127.0.0.1:8000. For work on the interface, `npm run dev` in `fronten
 
 `build_data.py` downloads 33 MB from Zenodo and stops if a checksum is wrong. The description of the API is at http://127.0.0.1:8000/api/openapi.json.
 
-The Docker image contains the interface, the API and the data: `python data/build_data.py`, then `docker compose up --build`.
-`deploy/` has the nginx site and `check.py`, which checks a running Explorer: `python deploy/check.py http://127.0.0.1:8000`.
+## Production image
+One image contains the interface, the API, the models and the data. It needs no database, no secret and no storage. After `build_data.py`:
+```
+docker build --platform linux/amd64 --build-arg VERSION=1.0.0 --build-arg REVISION=$(git rev-parse HEAD) -t neural-memory-explorer:1.0.0 .
+docker compose up -d
+python deploy/check.py http://127.0.0.1:18100
+```
+`compose.yml` sets the limits: 1 CPU, 768 MB of memory, 128 processes, read-only, no administrator rights, reachable only from the same computer.
+`deploy/nginx.conf` is the site for the web server in front of it. `deploy/check.py` checks a running Explorer with requests that a reader could make.
 
 ## Check
 From `backend/`:
@@ -59,3 +66,7 @@ The types of the API come from `frontend/openapi.json` (`npm run types`). The ch
 | `info.json` | DOIs, commit, default example and its rule |
 
 **Names:** `standard` is no noise, `original_rn` original noise, `random_age` extended noise. `age_shift` is the age-only control: the clean story with the ages of the story with distractors.
+
+## License
+Code: [MIT](LICENSE). Published models, results and texts of the research: CC BY 4.0. The test stories are changed versions of the [bAbI data](https://huggingface.co/datasets/facebook/babi_qa), CC BY 3.0, Facebook, Inc.
+The fonts IBM Plex Sans and STIX Two Text have the SIL Open Font License. To cite the work, use the [article](https://doi.org/10.5281/zenodo.25701679).

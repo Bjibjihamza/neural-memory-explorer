@@ -1,12 +1,12 @@
-# On this computer: docker compose up --build. On the server: the same file, with EXPLORER_PORT in .env and an image that is already built.
+# The same file on a computer and on the server. The image is built before: see "Production image" in README.md.
 name: neural-memory-explorer
 services:
   explorer:
-    build: .
-    image: neural-memory-explorer:${EXPLORER_VERSION:-1.0.0}
-    ports: ["127.0.0.1:${EXPLORER_PORT:-8000}:8000"]
+    image: neural-memory-explorer:1.0.0
+    platform: linux/amd64
+    pull_policy: never  # the image is in no registry
+    ports: ["127.0.0.1:18100:8000"]
     cpus: 1
-    cpu_shares: 256  # the other applications of the server go first when it is busy
     mem_limit: 768m
     memswap_limit: 768m
     pids_limit: 128
@@ -16,4 +16,5 @@ services:
     security_opt: ["no-new-privileges:true"]
     restart: unless-stopped
     logging:
+      driver: json-file
       options: {max-size: "5m", max-file: "2"}

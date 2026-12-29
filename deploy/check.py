@@ -1,6 +1,6 @@
 """Check a running Explorer from outside, only with requests that a reader could make.
 
-python deploy/check.py https://neural-memory.bjibjihamza.tech
+python deploy/check.py https://memnet.bjibjihamza.tech
 """
 import json
 import re
