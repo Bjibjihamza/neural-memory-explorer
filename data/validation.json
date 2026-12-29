@@ -4,7 +4,7 @@
  "commit": "4a7752e3241e80af4574bb4f9100ce17f4cb9346",
  "torch": "2.14.1+cpu",
  "system": "Windows",
- "seconds": 122,
+ "seconds": 141,
  "models": 100,
  "predictions": 647005,
  "different_predictions": 0,
